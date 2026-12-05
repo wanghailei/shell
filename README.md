@@ -82,7 +82,7 @@ It declares a width and three least widths of its own. Set yours in `:root`, unl
 | `--shell-side-min-width` | `450px` | The least width a pointer drags side to, and the least room side needs before it folds |
 | `--shell-more-min-width` | `450px` | The least width a pointer drags more to |
 
-The menu width and the least widths may be in any unit of length, such as `px` or `rem`: Shell registers the four as lengths, so the browser gives `shell.js` each in px. A value that is no length leaves the default in place.
+The menu width and the least widths may be in any unit of length, such as `px` or `rem`: Shell registers the four as lengths, so the browser gives `shell.js` each in px. A value that is no length, such as a percentage, leaves the default in place.
 
 Side and more have no width of their own until you set `--shell-side-width` or `--shell-more-width`, or a pointer drags their edge. Until then, side on its own takes half the width that the menu leaves, up to 864px; side and more together take a third each, from 450px to 800px. Side and more give way, down to nothing, before main goes below its least width.
 
@@ -103,7 +103,7 @@ Once `shell.connect()` has run, the columns fold away when the window is too nar
 In a window 1280px wide, a 13-inch MacBook Air’s, opening more folds the menu and main away, and side and more share the window; closing more brings them back. In a window 1512px wide, a 14-inch MacBook Pro’s, opening more folds only the menu.
 
 - `#shell` has the class `fold-menu`, `fold-main` or `fold-side` for each folded column. Shell sets them; a page reads them, but does not set them.
-- `toggleMenu()` on a folded menu shows it, and folds the next column in its place, rather than squeezing the columns below their least widths. The menu stays until the layout changes.
+- The menu `toggleMenu()` shows, whether it was hidden or folded, is the column opened last: it stays, and the next column folds in its place, rather than the columns squeezing below their least widths. It stays until the layout changes again. With side and more open in a 1280px or 1512px window, the menu shows at the first press and main folds.
 - Shell refits the columns when `#shell` changes size, or its class or `style` changes. A least width the page changes elsewhere, as on `:root`, counts from the next of those.
 
 ### Colours and type

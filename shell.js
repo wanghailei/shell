@@ -12,11 +12,12 @@
 // The six layouts, named by the columns they show. Side always shows with more, so there is no "show-main-more".
 const LAYOUTS = [ "show-main", "show-menu-main", "show-main-side", "show-menu-main-side", "show-main-side-more", "show-menu-main-side-more" ]
 
-// Shows the menu if it is hidden, hides it if it shows; side and more stay as they are. A menu folded away for want of room
-// shows too: the next column folds in its place.
+// Shows the menu if it is hidden or folded away, hides it if it shows; side and more stay as they are. The menu it shows is
+// the column opened last, so on a connected shell it does not fold: the next column folds in its place.
 export function toggleMenu( shell ) {
-	if( shell.classList.contains( "fold-menu" ) ) connections.get( shell ).folds.keepMenu()
-	else change( shell, columns => ( { ...columns, menu: !columns.menu } ) )
+	const folds = connections.get( shell )?.folds
+	if( !folds?.folded( "menu" ) ) change( shell, columns => ( { ...columns, menu: !columns.menu } ) )
+	if( columnsShownBy( layoutOf( shell ) ).menu ) folds?.keepMenu()
 }
 
 // Shows side, and closes more: a new side record makes the more beside it stale.
@@ -326,8 +327,8 @@ function leastWidthsIn( style ) {
 // Where the window is too narrow for the columns a layout shows, each at its least width, and the menu at its whole width, as it
 // never gives way, connect( shell ) folds them away one at a time, the menu, then main, then side, and unfolds them when the
 // window has room again. The column opened last never folds: it is the one being read. A fold is a class on #shell,
-// fold-menu, fold-main or fold-side, and shell.css slides the column shut. The menu button pressed while the menu is folded
-// keeps the menu, and the next column folds in its place until the layout changes.
+// fold-menu, fold-main or fold-side, and shell.css slides the column shut. A menu toggleMenu shows, from hidden or from
+// folded, is the column opened last: it is kept, and the next column folds in its place, until the layout changes again.
 //
 // The objects, before their classes (CODING 2.2):
 // - Folds owns the fold classes on one #shell, and the one thing it remembers, whether the menu is kept. It watches #shell's
@@ -357,7 +358,14 @@ class Folds {
 		this.fold( [] )
 	}
 
+	folded( name ) {
+		return this.shell.classList.contains( `fold-${ name }` )
+	}
+
+	// The menu is kept for the layout it shows in: noted here at once, as the change that showed it is a change of layout,
+	// which would otherwise let the menu go.
 	keepMenu() {
+		this.layout = layoutOf( this.shell )
 		this.menuKept = true
 		this.fit()
 	}

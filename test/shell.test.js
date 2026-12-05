@@ -83,6 +83,13 @@ test( "a change keeps the element's other classes where they are", () => {
 	assert.equal( shellElement.className, "wide show-menu-main-side dark" )
 } )
 
+// Turbo keeps a page's classes in its snapshot, and a preview may be clicked before connect() runs on it again.
+test( "toggleMenu on a shell not connected changes the layout, whatever fold class the page kept", () => {
+	const shellElement = element( "show-menu-main-side", "fold-menu" )
+	shell.toggleMenu( shellElement )
+	assert.equal( shellElement.className, "show-main-side fold-menu" )
+} )
+
 test( "a change on an element with no layout class says which classes it needs", () => {
 	const shellElement = element( "wide" )
 	assert.throws( () => shell.showSide( shellElement ), {

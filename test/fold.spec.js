@@ -1,4 +1,4 @@
-import { test, expect, columns, settle, useLayout } from "./fixtures.js"
+import { test, expect, columns, settle, useLayout, reopen } from "./fixtures.js"
 
 // Columns fold away when the window has too little room for them, and come back when it has room again. The columns that
 // show must fit at their least widths: the menu at its width, main at --shell-main-min-width (400px), side and more at theirs
@@ -98,6 +98,34 @@ test( "When the menu button is pressed while the menu is folded, the menu shows 
 	shown = await columns( page )
 	expect( shown.menu.width ).toBeLessThanOrEqual( 1 )
 	expect( shown.main.width ).toBeGreaterThanOrEqual( 640 )
+} )
+
+// The menu just opened is the column opened last, so it does not fold: main folds in its place.
+test( "When the menu is opened with side and more open, it shows at the first press and main folds in its place, in windows 1280px and 1512px wide", async ( { page } ) => {
+	const toggleMenu = () => page.evaluate( async () => ( await import( "shell" ) ).toggleMenu( document.getElementById( "shell" ) ) )
+	for( const width of [ 1280, 1512 ] ) {
+		await useWindow( page, width )
+		await useLayout( page, "show-main-side-more" )
+		await toggleMenu()
+		await settle( page )
+		expect( await folds( page ), `${ width }` ).toEqual( [ "fold-main" ] )
+		const shown = await columns( page )
+		expect( shown.menu.width, `${ width }` ).toBeCloseTo( 240, 0 )
+		expect( shown.side.width, `${ width }` ).toBeGreaterThanOrEqual( 450 )
+		expect( shown.more.width, `${ width }` ).toBeGreaterThanOrEqual( 450 )
+	}
+} )
+
+// A width dragged on a wide monitor is kept, and a later page may open in a narrow window.
+test( "When main is folded, side keeps its least width beside a more dragged wide", async ( { page } ) => {
+	await page.addInitScript( () => localStorage.setItem( "shell-widths", JSON.stringify( { more: 1200 } ) ) )
+	await reopen( page )
+	await useWindow( page, 1280 )
+	await press( page, "main", "showMore" )
+	expect( await folds( page ) ).toEqual( [ "fold-menu", "fold-main" ] )
+	const shown = await columns( page )
+	expect( shown.side.width ).toBeGreaterThanOrEqual( 450 )
+	expect( shown.side.width + shown.more.width ).toBeCloseTo( 1278, 0 )
 } )
 
 test( "A folded column is hidden from the keyboard, as a column the layout hides is", async ( { page } ) => {

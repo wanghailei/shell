@@ -92,7 +92,9 @@
 		Where the window is too narrow for the columns a layout shows, each at its least width, shell.js folds them away
 		one at a time, the menu first, then main, then side, and unfolds them when the window has room again. The column
 		opened last never folds. A fold is a class on #shell, fold-menu, fold-main or fold-side, which shell.js alone sets.
-		A folded column slides shut as a hidden one does; the next column takes main's part and the room the others leave. */
+		A folded column slides shut as a hidden one does; the next column takes main's part and the room the others leave.
+		As main does, side then keeps its least width before more takes its own, so a width more was dragged to in a wider
+		window cannot squeeze side to nothing; in a window narrower than that least width, side takes the window. */
 
 	#shell.fold-menu {
 		--_menu-width: 0px;
@@ -100,7 +102,7 @@
 
 	#shell.fold-main {
 		--_main-track: 0px;
-		--_side-track: minmax(0px, 1fr);
+		--_side-track: minmax(min(var(--shell-side-min-width), 100%), 1fr);
 	}
 
 	#shell.fold-side {
