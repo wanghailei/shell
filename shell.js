@@ -2,8 +2,10 @@
 //
 // The five ways Shell's layout changes. Each takes the #shell element and swaps its layout class for the next one;
 // shell.css does the rest. Any other classes on #shell are left where they are.
+// connect gives the menu, side and more an edge to drag, and disconnect takes the edges away again.
 //
 //   import * as shell from "shell"
+//   shell.connect( document.getElementById( "shell" ) )
 //   shell.showSide( document.getElementById( "shell" ) )
 
 // The six layouts, named by the columns they show. Side always shows with more, so there is no "show-main-more".
