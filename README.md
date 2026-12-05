@@ -77,12 +77,12 @@ It declares a width and three least widths of its own. Set yours in `:root`, unl
 
 | Property | Default | |
 |---|---|---|
-| `--shell-menu-width` | `240px` | |
+| `--shell-menu-width` | `240px` | The menu needs all of it, or folds away |
 | `--shell-main-min-width` | `400px` | Main takes what the other columns leave, and no less than this |
-| `--shell-side-min-width` | `450px` | The least width a pointer drags side to |
+| `--shell-side-min-width` | `450px` | The least width a pointer drags side to, and the least room side needs before it folds |
 | `--shell-more-min-width` | `450px` | The least width a pointer drags more to |
 
-A least width may be in any unit of length, such as `px` or `rem`: Shell registers the three as lengths, so the browser gives `shell.js` each in px to stop a dragged edge there. A value that is no length leaves the default in place.
+The menu width and the least widths may be in any unit of length, such as `px` or `rem`: Shell registers the four as lengths, so the browser gives `shell.js` each in px. A value that is no length leaves the default in place.
 
 Side and more have no width of their own until you set `--shell-side-width` or `--shell-more-width`, or a pointer drags their edge. Until then, side on its own takes half the width that the menu leaves, up to 864px; side and more together take a third each, from 450px to 800px. Side and more give way, down to nothing, before main goes below its least width.
 
@@ -95,6 +95,16 @@ Once `shell.connect()` has run (see below), a pointer widens a column by draggin
 - The widths the columns have when the pointer lets go are kept in the browser's `localStorage`, under `shell-widths`, so the next page opens with them. Where the browser refuses storage, as in a frame with `sandbox="allow-scripts"`, they last while the page is open.
 - A double-click on the menu's or side's edge forgets that column's width, and the column returns to its own. A double-click on the line between side and more forgets both their widths.
 - `#shell` has the class `resizing` while an edge is dragged.
+
+### Folding columns away
+
+Once `shell.connect()` has run, the columns fold away when the window is too narrow for them, and come back when it has room again. The columns a layout shows must fit side by side, the menu at its width and the others at their least widths. Where they do not, the menu folds first, then main, then side, until the rest fit; the column opened last never folds, as it is the one being read. A folded column slides shut as a hidden one does, and is hidden from the keyboard and screen readers. The next column takes the room the others leave.
+
+In a window 1280px wide, a 13-inch MacBook Air’s, opening more folds the menu and main away, and side and more share the window; closing more brings them back. In a window 1512px wide, a 14-inch MacBook Pro’s, opening more folds only the menu.
+
+- `#shell` has the class `fold-menu`, `fold-main` or `fold-side` for each folded column. Shell sets them; a page reads them, but does not set them.
+- `toggleMenu()` on a folded menu shows it, and folds the next column in its place, rather than squeezing the columns below their least widths. The menu stays until the layout changes.
+- Shell refits the columns when `#shell` changes size, or its class or `style` changes. A least width the page changes elsewhere, as on `:root`, counts from the next of those.
 
 ### Colours and type
 
@@ -124,7 +134,7 @@ The type is 13px on 1.6, in `"Berkeley Mono Variable", "IBM Plex Mono", monospac
 import * as shell from "shell"
 
 const element = document.getElementById( "shell" )
-shell.toggleMenu( element )   // show or hide the menu
+shell.toggleMenu( element )   // show or hide the menu, or show a folded menu
 shell.showSide( element )     // show side, and close more
 shell.hideSide( element )     // hide side, and more with it
 shell.showMore( element )     // show more, and side with it
@@ -133,26 +143,26 @@ shell.hideMore( element )     // hide more, keep side
 
 If `#shell` has none of the six classes, the function throws an error that names them. A column the layout hides is hidden from the keyboard and screen readers as well.
 
-The other two give the columns their edges, for a pointer to drag, and take them away again:
+The other two give the columns their edges, for a pointer to drag, and fold columns away while the window is too narrow, and undo both:
 
 ```js
-shell.connect( element )      // once the page is drawn: the edges, and the widths kept from the last page
-shell.disconnect( element )   // before the page goes, as when Turbo replaces it
+shell.connect( element )      // once the page is drawn: the edges, the widths kept from the last page, and the folds
+shell.disconnect( element )   // before the page goes, as when Turbo replaces it: no edges, nothing folded
 ```
 
-Connecting twice does nothing more. Without `connect()`, the frame works as before, with no edges to drag.
+Connecting twice does nothing more. Without `connect()`, the frame works as before, with no edges to drag and no column folded.
 
 ## Using it
 
-Copy both files from a release tag, such as `v0.2.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy both files from a release tag, such as `v0.3.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 ### A Rails app with Propshaft and importmap-rails
 
-- `app/assets/stylesheets/shell.0.2.0.css`. Keep it under `app/assets`, so that `stylesheet_link_tag :app` links it after `application.css`, which names the layers. `stylesheet_link_tag :app, "shell"` does not work: Propshaft replaces the whole list with the files under `app/assets`.
-- `vendor/javascript/shell.0.2.0.js`, and in `config/importmap.rb`:
+- `app/assets/stylesheets/shell.0.3.0.css`. Keep it under `app/assets`, so that `stylesheet_link_tag :app` links it after `application.css`, which names the layers. `stylesheet_link_tag :app, "shell"` does not work: Propshaft replaces the whole list with the files under `app/assets`.
+- `vendor/javascript/shell.0.3.0.js`, and in `config/importmap.rb`:
 
 ```ruby
-pin "shell", to: "shell.0.2.0.js"
+pin "shell", to: "shell.0.3.0.js"
 ```
 
 - A Stimulus controller of your own calls it, so your markup and Turbo Streams keep calling `shell#showSide` and the rest:
@@ -180,8 +190,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.2.0:shell.css
-git show v0.2.0:shell.js
+git show v0.3.0:shell.css
+git show v0.3.0:shell.js
 ```
 
 ### Any other page
@@ -190,11 +200,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.2.0/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.0/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.2.0/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.2.0/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.0/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.0/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -202,7 +212,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.2.0:shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.3.0:shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

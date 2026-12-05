@@ -1,8 +1,9 @@
-// Shell 0.2.0 · github.com/wanghailei/shell
+// Shell 0.3.0 · github.com/wanghailei/shell
 //
 // The five ways Shell's layout changes. Each takes the #shell element and swaps its layout class for the next one;
 // shell.css does the rest. Any other classes on #shell are left where they are.
-// connect gives the menu, side and more an edge to drag, and disconnect takes the edges away again.
+// connect gives the menu, side and more an edge to drag, and folds columns away while the window is too narrow for them;
+// disconnect takes the edges away and unfolds the columns.
 //
 //   import * as shell from "shell"
 //   shell.connect( document.getElementById( "shell" ) )
@@ -11,9 +12,11 @@
 // The six layouts, named by the columns they show. Side always shows with more, so there is no "show-main-more".
 const LAYOUTS = [ "show-main", "show-menu-main", "show-main-side", "show-menu-main-side", "show-main-side-more", "show-menu-main-side-more" ]
 
-// Shows the menu if it is hidden, hides it if it shows; side and more stay as they are.
+// Shows the menu if it is hidden, hides it if it shows; side and more stay as they are. A menu folded away for want of room
+// shows too: the next column folds in its place.
 export function toggleMenu( shell ) {
-	change( shell, columns => ( { ...columns, menu: !columns.menu } ) )
+	if( shell.classList.contains( "fold-menu" ) ) connections.get( shell ).folds.keepMenu()
+	else change( shell, columns => ( { ...columns, menu: !columns.menu } ) )
 }
 
 // Shows side, and closes more: a new side record makes the more beside it stale.
@@ -79,20 +82,39 @@ const MENU_LEAST_WIDTH = 160    // the menu's icon cell and a few characters of 
 const STORAGE_KEY = "shell-widths"
 const connections = new WeakMap()
 
-// Gives the menu, side and more each a handle on its edge, and the widths kept from the last page. Connecting twice does nothing more.
+// Gives the menu, side and more each a handle on its edge, and the widths kept from the last page, and folds away the columns
+// the window has no room for. Connecting twice does nothing more.
 export function connect( shell ) {
 	if( connections.has( shell ) ) return
-	const widths = new Widths( shell, new Store() )
-	widths.restore()
-	const edges = [ "menu", "side", "more" ].map( name => shell.querySelector( `#${ name }` ) ).filter( Boolean ).map( column => Edge.for( column, widths ) )
-	edges.forEach( edge => edge.attach() )
-	connections.set( shell, edges )
+	const connection = new Connection( shell )
+	connection.open()
+	connections.set( shell, connection )
 }
 
-// Takes the handles away again, as a Stimulus controller does when Turbo replaces the page.
+// Takes the handles away again, and unfolds the columns, as a Stimulus controller does when Turbo replaces the page.
 export function disconnect( shell ) {
-	connections.get( shell )?.forEach( edge => edge.detach() )
+	connections.get( shell )?.close()
 	connections.delete( shell )
+}
+
+// What connect gives one #shell: its edges and its folds.
+class Connection {
+	constructor( shell ) {
+		this.widths = new Widths( shell, new Store() )
+		this.edges = [ "menu", "side", "more" ].map( name => shell.querySelector( `#${ name }` ) ).filter( Boolean ).map( column => Edge.for( column, this.widths ) )
+		this.folds = new Folds( shell )
+	}
+
+	open() {
+		this.widths.restore()
+		this.edges.forEach( edge => edge.attach() )
+		this.folds.watch()
+	}
+
+	close() {
+		this.edges.forEach( edge => edge.detach() )
+		this.folds.unwatch()
+	}
 }
 
 class Edge {
@@ -211,14 +233,9 @@ class Room {
 		const columns = COLUMNS.map( name => shell.querySelector( `#${ name }` ) ).filter( Boolean )
 		const shown = columnsShownBy( layoutOf( shell ) )
 		this.widths = Object.fromEntries( columns.map( column => [ column.id, column.getBoundingClientRect().width ] ) )
-		this.heldNames = Object.keys( this.widths ).filter( name => shown[ name ] )      // main is never in shown: it always shows
-		// shell.css registers the least widths as lengths, so the browser gives them in px whatever unit the page wrote
-		this.leastWidths = {
-			menu: MENU_LEAST_WIDTH,
-			main: parseFloat( style.getPropertyValue( "--shell-main-min-width" ) ),
-			side: parseFloat( style.getPropertyValue( "--shell-side-min-width" ) ),
-			more: parseFloat( style.getPropertyValue( "--shell-more-min-width" ) ),
-		}
+		// main is never in shown, as it always shows; a folded column is out of the way, and keeps the width it had before
+		this.heldNames = Object.keys( this.widths ).filter( name => shown[ name ] && !shell.classList.contains( `fold-${ name }` ) )
+		this.leastWidths = { menu: MENU_LEAST_WIDTH, ...leastWidthsIn( style ) }
 	}
 
 	widthOf( name ) {
@@ -292,4 +309,96 @@ class Store {
 // value, but no less than least and no more than most
 function within( value, least, most ) {
 	return Math.min( Math.max( value, least ), most )
+}
+
+// A width shell.css registers as a length, in px: the browser computes it so, whatever unit the page wrote it in.
+function lengthOf( style, property ) {
+	return parseFloat( style.getPropertyValue( property ) )
+}
+
+// main's, side's and more's least widths, from #shell's computed style
+function leastWidthsIn( style ) {
+	return { main: lengthOf( style, "--shell-main-min-width" ), side: lengthOf( style, "--shell-side-min-width" ), more: lengthOf( style, "--shell-more-min-width" ) }
+}
+
+// ---- Folding columns away --------------------------------------------------------------------------------------------------
+//
+// Where the window is too narrow for the columns a layout shows, each at its least width, and the menu at its whole width, as it
+// never gives way, connect( shell ) folds them away one at a time, the menu, then main, then side, and unfolds them when the
+// window has room again. The column opened last never folds: it is the one being read. A fold is a class on #shell,
+// fold-menu, fold-main or fold-side, and shell.css slides the column shut. The menu button pressed while the menu is folded
+// keeps the menu, and the next column folds in its place until the layout changes.
+//
+// The objects, before their classes (CODING 2.2):
+// - Folds owns the fold classes on one #shell, and the one thing it remembers, whether the menu is kept. It watches #shell's
+//   size, and its classes and style, where the layout and the dragged widths are, and fits the columns to them.
+// - A Fit is the room #shell has and the columns a layout shows, measured once, and answers which columns fold.
+
+const FOLDING_ORDER = [ "menu", "main", "side" ]
+
+class Folds {
+	constructor( shell ) {
+		this.shell = shell
+		this.layout = null
+		this.menuKept = false
+		this.resizes = new ResizeObserver( () => this.fit() )
+		this.changes = new MutationObserver( () => this.fit() )
+	}
+
+	watch() {
+		this.resizes.observe( this.shell )
+		this.changes.observe( this.shell, { attributeFilter: [ "class", "style" ] } )
+		this.fit()      // at once, so a page opened in a narrow window does not show its columns squeezed for a frame
+	}
+
+	unwatch() {
+		this.resizes.disconnect()
+		this.changes.disconnect()
+		this.fold( [] )
+	}
+
+	keepMenu() {
+		this.menuKept = true
+		this.fit()
+	}
+
+	fit() {
+		const layout = layoutOf( this.shell )
+		if( layout !== this.layout ) this.menuKept = false      // the menu was kept for the layout it was pressed in
+		this.layout = layout
+		this.fold( new Fit( this.shell, columnsShownBy( layout ), this.menuKept ).folded )
+	}
+
+	// classList.toggle changes nothing where a class is already as asked, so the watcher hears no change of its own making
+	fold( names ) {
+		for( const name of FOLDING_ORDER ) this.shell.classList.toggle( `fold-${ name }`, names.includes( name ) )
+	}
+}
+
+class Fit {
+	constructor( shell, shown, menuKept ) {
+		const style = getComputedStyle( shell )
+		this.room = shell.clientWidth
+		this.shown = COLUMNS.filter( name => name === "main" || shown[ name ] )
+		this.menuKept = menuKept
+		this.leastWidths = { menu: lengthOf( style, "--shell-menu-width" ), ...leastWidthsIn( style ) }
+	}
+
+	// the columns that fold, in order, until those left fit
+	get folded() {
+		const folded = []
+		let need = this.shown.reduce( ( sum, name ) => sum + this.leastWidths[ name ], 0 )
+		for( const name of this.foldable ) {
+			if( need <= this.room ) break
+			folded.push( name )
+			need -= this.leastWidths[ name ]
+		}
+		return folded
+	}
+
+	// the columns that may fold, in the order they do: never the one opened last, nor a menu kept
+	get foldable() {
+		const last = this.shown.at( -1 )
+		return FOLDING_ORDER.filter( name => this.shown.includes( name ) && name !== last && !( name === "menu" && this.menuKept ) )
+	}
 }
