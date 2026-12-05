@@ -70,6 +70,21 @@ test( "only the body scrolls; the head, neck and foot stay where they are", asyn
 	expect( foot.y + foot.height ).toBeCloseTo( 1116, 0 )
 } )
 
+// A browser drawing the page past its end, the bounce on a Mac's trackpad, and a sideways swipe going back a page, both come
+// from scrolling past an end; the page and every element that scrolls stop there instead. Headless Chromium has no trackpad
+// to bounce, so the test reads the property that stops it.
+test( "nothing bounces past its end, up and down or sideways, and a sideways swipe does not go back a page", async ( { page } ) => {
+	await page.evaluate( () => document.getElementById( "shell" ).className = "show-menu-main-side-more" )
+	await settle( page )
+	const overscroll = await page.evaluate( () => {
+		const scrolls = element => [ "auto", "scroll" ].some( value => [ getComputedStyle( element ).overflowX, getComputedStyle( element ).overflowY ].includes( value ) )
+		const elements = [ document.documentElement, document.body, ...[ ...document.querySelectorAll( "#shell *" ) ].filter( scrolls ) ]
+		return elements.map( element => `${ element.closest( "[id]" )?.id ?? element.tagName } ${ element.className }: ${ getComputedStyle( element ).overscrollBehaviorX } ${ getComputedStyle( element ).overscrollBehaviorY }` )
+	} )
+	expect( overscroll.length, "the page, its body and the four columns' bodies" ).toBeGreaterThanOrEqual( 6 )
+	for( const element of overscroll ) expect( element ).toMatch( /: none none$/ )
+} )
+
 test( "titles and text sit one base space in from their column's edges, under a reset in an earlier layer", async ( { page } ) => {
 	await page.evaluate( () => document.getElementById( "shell" ).className = "show-menu-main-side" )
 	await settle( page )

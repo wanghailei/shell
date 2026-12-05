@@ -1,4 +1,4 @@
-// Shell 0.3.1 · github.com/wanghailei/shell
+// Shell 0.3.2 · github.com/wanghailei/shell
 //
 // The five ways Shell's layout changes. Each takes the #shell element and swaps its layout class for the next one;
 // shell.css does the rest. Any other classes on #shell are left where they are.

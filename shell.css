@@ -1,4 +1,4 @@
-/* Shell 0.3.1 · github.com/wanghailei/shell */
+/* Shell 0.3.2 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.
@@ -54,6 +54,13 @@
 		inset: 0px;
 		border: var(--base-border, solid 1px var(--shell-edge));      /* the columns sit inside it */
 		transition: grid-template-columns 0.2s ease;
+	}
+
+	/* Nothing bounces: the page stops at its ends, up and down and sideways, so a Mac's trackpad neither draws it past an end
+		nor goes back a page on a sideways swipe. Each body stops at its own ends as well (below). */
+	html,
+	body {
+		overscroll-behavior: none;
 	}
 
 	/* | main | : main's track alone, as #shell sets it */
@@ -215,6 +222,7 @@
 		min-height: 0px;      /* lets the row shrink to the space left, so the body scrolls instead of growing */
 		overflow-x: hidden;
 		overflow-y: auto;
+		overscroll-behavior: none;      /* stops at its ends: it neither bounces nor passes the scroll on to the page */
 		padding-inline: var(--base-space, 40px);
 	}
 
