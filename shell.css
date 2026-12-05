@@ -1,4 +1,4 @@
-/* Shell 0.3.0 · github.com/wanghailei/shell */
+/* Shell 0.3.1 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.
@@ -38,16 +38,15 @@
 		Every layout has four tracks, one per column, and hides a column with 0px. The same number of tracks
 		lets grid-template-columns slide from one layout to the next. Side and more take their width when there is
 		room for it, and give way, down to nothing, before main goes below its least width.
-		Each track is one of Shell's own properties, --_menu-track to --_more-track, so that a fold, below, can change one
-		track whatever the layout. --_menu-width is the menu's width while it shows, and 0px while it is folded. They are
-		Shell's alone: a page sets none of them. */
+		Each track is one of Shell's own properties, so that a fold, below, can change one track whatever the layout:
+		--_menu-width, the menu's width while it shows and 0px while it is hidden or folded, then --_main-track, --_side-track
+		and --_more-track. They are Shell's alone: a page sets none of them. */
 
 	#shell {
 		display: grid;
 		grid-template-rows: var(--base-space, 40px) var(--base-space, 40px) 1fr var(--base-space, 40px);
-		grid-template-columns: var(--_menu-track) var(--_main-track) var(--_side-track) var(--_more-track);
-		--_menu-width: var(--shell-menu-width);
-		--_menu-track: 0px;
+		grid-template-columns: var(--_menu-width) var(--_main-track) var(--_side-track) var(--_more-track);
+		--_menu-width: 0px;
 		--_main-track: minmax(var(--shell-main-min-width), 1fr);
 		--_side-track: 0px;
 		--_more-track: 0px;
@@ -61,7 +60,7 @@
 
 	/* | menu | main | */
 	#shell.show-menu-main {
-		--_menu-track: var(--_menu-width);
+		--_menu-width: var(--shell-menu-width);
 	}
 
 	/* | main | side | : side takes half, up to 864px */
@@ -71,7 +70,7 @@
 
 	/* | menu | main | side | : side takes half of what the menu leaves, up to 864px */
 	#shell.show-menu-main-side {
-		--_menu-track: var(--_menu-width);
+		--_menu-width: var(--shell-menu-width);
 		--_side-track: minmax(0px, var(--shell-side-width, clamp(0px, calc((100% - var(--_menu-width)) / 2), 864px)));
 	}
 
@@ -83,7 +82,7 @@
 
 	/* | menu | main | side | more | */
 	#shell.show-menu-main-side-more {
-		--_menu-track: var(--_menu-width);
+		--_menu-width: var(--shell-menu-width);
 		--_side-track: minmax(0px, var(--shell-side-width, clamp(450px, 33%, 800px)));
 		--_more-track: minmax(0px, var(--shell-more-width, clamp(450px, 33%, 800px)));
 	}
@@ -94,7 +93,8 @@
 		opened last never folds. A fold is a class on #shell, fold-menu, fold-main or fold-side, which shell.js alone sets.
 		A folded column slides shut as a hidden one does; the next column takes main's part and the room the others leave.
 		As main does, side then keeps its least width before more takes its own, so a width more was dragged to in a wider
-		window cannot squeeze side to nothing; in a window narrower than that least width, side takes the window. */
+		window cannot squeeze side to nothing; where the room the menu leaves is narrower than that least width, side takes
+		that room. */
 
 	#shell.fold-menu {
 		--_menu-width: 0px;
@@ -102,7 +102,7 @@
 
 	#shell.fold-main {
 		--_main-track: 0px;
-		--_side-track: minmax(min(var(--shell-side-min-width), 100%), 1fr);
+		--_side-track: minmax(max(0px, min(var(--shell-side-min-width), 100% - var(--_menu-width))), 1fr);
 	}
 
 	#shell.fold-side {

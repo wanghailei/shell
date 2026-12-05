@@ -154,15 +154,15 @@ Connecting twice does nothing more. Without `connect()`, the frame works as befo
 
 ## Using it
 
-Copy both files from a release tag, such as `v0.3.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy both files from a release tag, such as `v0.3.1`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 ### A Rails app with Propshaft and importmap-rails
 
-- `app/assets/stylesheets/shell.0.3.0.css`. Keep it under `app/assets`, so that `stylesheet_link_tag :app` links it after `application.css`, which names the layers. `stylesheet_link_tag :app, "shell"` does not work: Propshaft replaces the whole list with the files under `app/assets`.
-- `vendor/javascript/shell.0.3.0.js`, and in `config/importmap.rb`:
+- `app/assets/stylesheets/shell.0.3.1.css`. Keep it under `app/assets`, so that `stylesheet_link_tag :app` links it after `application.css`, which names the layers. `stylesheet_link_tag :app, "shell"` does not work: Propshaft replaces the whole list with the files under `app/assets`.
+- `vendor/javascript/shell.0.3.1.js`, and in `config/importmap.rb`:
 
 ```ruby
-pin "shell", to: "shell.0.3.0.js"
+pin "shell", to: "shell.0.3.1.js"
 ```
 
 - A Stimulus controller of your own calls it, so your markup and Turbo Streams keep calling `shell#showSide` and the rest:
@@ -190,8 +190,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.3.0:shell.css
-git show v0.3.0:shell.js
+git show v0.3.1:shell.css
+git show v0.3.1:shell.js
 ```
 
 ### Any other page
@@ -200,11 +200,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.0/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.1/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.0/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.0/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.1/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.1/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -212,7 +212,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.3.0:shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.3.1:shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

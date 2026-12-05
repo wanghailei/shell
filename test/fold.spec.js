@@ -116,6 +116,17 @@ test( "When the menu is opened with side and more open, it shows at the first pr
 	}
 } )
 
+test( "When the menu is opened beside side in a window too narrow for both at their widths, side takes the room the menu leaves", async ( { page } ) => {
+	await useWindow( page, 600 )
+	await useLayout( page, "show-main-side" )
+	await page.evaluate( async () => ( await import( "shell" ) ).toggleMenu( document.getElementById( "shell" ) ) )
+	await settle( page )
+	expect( await folds( page ) ).toEqual( [ "fold-main" ] )
+	const shown = await columns( page )
+	expect( shown.menu.width ).toBeCloseTo( 240, 0 )
+	expect( shown.side.left + shown.side.width ).toBeLessThanOrEqual( 599 )
+} )
+
 // A width dragged on a wide monitor is kept, and a later page may open in a narrow window.
 test( "When main is folded, side keeps its least width beside a more dragged wide", async ( { page } ) => {
 	await page.addInitScript( () => localStorage.setItem( "shell-widths", JSON.stringify( { more: 1200 } ) ) )
