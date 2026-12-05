@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { COVERAGE, ROOT } from "./fixtures.js"
 
 // The node tests' record of what ran (NODE_V8_COVERAGE, set by npm test).
@@ -10,6 +10,8 @@ const NODE_COVERAGE = `${ ROOT }coverage/node/`
 checkCoverage()
 
 function checkCoverage() {
+	// what the node tests recorded of an older shell.js would mark the wrong characters of this one as run
+	if( records( NODE_COVERAGE ).length && olderThanShell( NODE_COVERAGE ) ) return fail( "shell.js changed after npm test last ran, so the node tests' coverage is of an older shell.js. Run npm test, then npm run test:browser." )
 	const runs = [ ...records( COVERAGE ), ...records( NODE_COVERAGE ).flatMap( record => record.result ) ].filter( run => run.url.endsWith( "/shell.js" ) )
 	if( runs.length === 0 ) return fail( "No test loaded shell.js, so its coverage is unknown. Run npm test, then npm run test:browser." )
 	const source = readFileSync( `${ ROOT }shell.js`, "utf8" )
@@ -28,6 +30,11 @@ function checkCoverage() {
 function fail( message ) {
 	console.error( message )
 	process.exitCode = 1
+}
+
+function olderThanShell( folder ) {
+	const changed = statSync( `${ ROOT }shell.js` ).mtimeMs
+	return readdirSync( folder ).some( file => statSync( folder + file ).mtimeMs < changed )
 }
 
 function records( folder ) {

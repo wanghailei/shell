@@ -38,6 +38,42 @@ test( "When the menu's edge is dragged, the menu takes the width the pointer giv
 	expect( after.main.width ).toBeCloseTo( before.main.width - 60, 0 )
 } )
 
+// With all four columns in a window 1728px wide, side and more are narrower than the layout would make them and main is at its
+// least width: the window holds no more. A drag must still move only the two columns beside the edge.
+test( "When the menu's edge is dragged with all four columns showing, main alone takes the width the menu gives, and gives it back", async ( { page } ) => {
+	await useLayout( page, "show-menu-main-side-more" )
+	const before = await columns( page )
+	await drag( page, "menu", -80 )
+	const narrowed = await columns( page )
+	expect( narrowed.menu.width ).toBeCloseTo( before.menu.width - 80, 0 )
+	expect( narrowed.main.width ).toBeCloseTo( before.main.width + 80, 0 )
+	expect( narrowed.side ).toEqual( before.side )
+	expect( narrowed.more ).toEqual( before.more )
+	await drag( page, "menu", 80 )
+	expect( await columns( page ) ).toEqual( before )
+} )
+
+test( "When side's edge is dragged with all four columns showing, main alone takes the width side gives, and more stays", async ( { page } ) => {
+	await useLayout( page, "show-menu-main-side-more" )
+	const before = await columns( page )
+	await drag( page, "side", 60 )
+	const after = await columns( page )
+	expect( after.side.width ).toBeCloseTo( before.side.width - 60, 0 )
+	expect( after.main.width ).toBeCloseTo( before.main.width + 60, 0 )
+	expect( after.more ).toEqual( before.more )
+	expect( after.menu ).toEqual( before.menu )
+} )
+
+test( "In a 14-inch MacBook Pro's window, 1512px wide, side's edge follows the pointer", async ( { page } ) => {
+	await page.setViewportSize( { width: 1512, height: 982 } )
+	await useLayout( page, "show-menu-main-side" )
+	const before = await columns( page )
+	await drag( page, "side", -100 )
+	const after = await columns( page )
+	expect( after.side.width ).toBeCloseTo( before.side.width + 100, 0 )
+	expect( after.main.width ).toBeCloseTo( before.main.width - 100, 0 )
+} )
+
 test( "When the edge between side and more is dragged, side and more trade width and the menu and main stay", async ( { page } ) => {
 	await useLayout( page, "show-menu-main-side-more" )
 	const before = await columns( page )
@@ -66,6 +102,42 @@ test( "When an edge is dragged past a column's least width, the column stops at 
 	expect( ( await columns( page ) ).main.width, "main" ).toBeCloseTo( 400, 0 )
 } )
 
+test( "A least width the page gives in rem, or in a calc(), stops an edge at the width it comes to", async ( { page } ) => {
+	await useLayout( page, "show-menu-main" )
+	const inside = await page.locator( "#shell" ).evaluate( shell => shell.clientWidth )
+	await page.evaluate( () => document.documentElement.style.setProperty( "--shell-main-min-width", "calc(20rem + 160px)" ) )
+	await drag( page, "menu", 2000 )
+	const after = await columns( page )
+	expect( after.main.width ).toBeCloseTo( 480, 0 )
+	expect( after.menu.width + after.main.width ).toBeCloseTo( inside, 0 )
+} )
+
+test( "Only the main button drags an edge", async ( { page } ) => {
+	await useLayout( page, "show-menu-main-side" )
+	const before = await columns( page )
+	const edge = await page.locator( "#side > .handle" ).boundingBox()
+	await page.mouse.move( edge.x + edge.width / 2, edge.y + 100 )
+	await page.mouse.down( { button: "right" } )
+	await page.mouse.move( edge.x + edge.width / 2 - 100, edge.y + 100, { steps: 5 } )
+	await page.mouse.up( { button: "right" } )
+	await page.keyboard.press( "Escape" )      // the context menu
+	expect( await columns( page ) ).toEqual( before )
+} )
+
+test( "When the shell is disconnected in the middle of a drag, the drag ends", async ( { page } ) => {
+	await useLayout( page, "show-menu-main-side" )
+	const edge = await page.locator( "#side > .handle" ).boundingBox()
+	await page.mouse.move( edge.x + edge.width / 2, edge.y + 100 )
+	await page.mouse.down()
+	await page.mouse.move( edge.x + edge.width / 2 - 50, edge.y + 100 )
+	await page.evaluate( async () => ( await import( "shell" ) ).disconnect( document.getElementById( "shell" ) ) )
+	const dropped = await columns( page )
+	await page.mouse.move( edge.x + edge.width / 2 - 150, edge.y + 100 )
+	await page.mouse.up()
+	expect( await page.locator( "#shell" ).evaluate( shell => shell.classList.contains( "resizing" ) ) ).toBe( false )
+	expect( await columns( page ) ).toEqual( dropped )
+} )
+
 test( "While an edge is dragged, the columns follow the pointer at once, without sliding", async ( { page } ) => {
 	await useLayout( page, "show-menu-main-side" )
 	const before = await columns( page )
@@ -80,10 +152,14 @@ test( "While an edge is dragged, the columns follow the pointer at once, without
 
 test( "When the page is opened again, the columns keep the widths they were dragged to", async ( { page } ) => {
 	await useLayout( page, "show-menu-main-side-more" )
-	await drag( page, "menu", 40 )
-	await drag( page, "side", -30 )
+	const before = await columns( page )
+	await drag( page, "menu", -40 )
+	await drag( page, "side", 30 )
 	await drag( page, "more", -20 )
 	const dragged = await columns( page )
+	expect( dragged.menu.width ).toBeCloseTo( before.menu.width - 40, 0 )
+	expect( dragged.side.width ).toBeCloseTo( before.side.width - 50, 0 )
+	expect( dragged.more.width ).toBeCloseTo( before.more.width + 20, 0 )
 	await reopen( page )
 	await useLayout( page, "show-menu-main-side-more" )
 	expect( await columns( page ) ).toEqual( dragged )
@@ -92,12 +168,13 @@ test( "When the page is opened again, the columns keep the widths they were drag
 test( "When an edge is double-clicked, its column returns to its own width, and stays so when the page is opened again", async ( { page } ) => {
 	await useLayout( page, "show-menu-main-side-more" )
 	const before = await columns( page )
-	await drag( page, "menu", 40 )
-	await drag( page, "side", -30 )
-	await drag( page, "more", -20 )
-	for( const column of [ "menu", "side", "more" ] ) await page.locator( `#${ column } > .handle` ).dblclick()
-	await settle( page )
-	expect( await columns( page ) ).toEqual( before )
+	for( const [ column, by ] of [ [ "menu", -40 ], [ "side", 30 ], [ "more", -20 ] ] ) {
+		await drag( page, column, by )
+		expect( await columns( page ), column ).not.toEqual( before )
+		await page.locator( `#${ column } > .handle` ).dblclick()
+		await settle( page )
+		expect( await columns( page ), column ).toEqual( before )
+	}
 	await reopen( page )
 	await useLayout( page, "show-menu-main-side-more" )
 	expect( await columns( page ) ).toEqual( before )

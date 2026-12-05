@@ -82,7 +82,7 @@ It declares a width and three least widths of its own. Set yours in `:root`, unl
 | `--shell-side-min-width` | `450px` | The least width a pointer drags side to |
 | `--shell-more-min-width` | `450px` | The least width a pointer drags more to |
 
-Give a least width in px: `shell.js` reads it to stop a dragged edge there.
+A least width may be in any unit of length, such as `px` or `rem`: Shell registers the three as lengths, so the browser gives `shell.js` each in px to stop a dragged edge there. A value that is no length leaves the default in place.
 
 Side and more have no width of their own until you set `--shell-side-width` or `--shell-more-width`, or a pointer drags their edge. Until then, side on its own takes half the width that the menu leaves, up to 864px; side and more together take a third each, from 450px to 800px. Side and more give way, down to nothing, before main goes below its least width.
 
@@ -90,10 +90,10 @@ Side and more have no width of their own until you set `--shell-side-width` or `
 
 Once `shell.connect()` has run (see below), a pointer widens a column by dragging its edge: the menu's right edge, side's left edge, and more's left edge, which is the line between side and more. The handle is the column's 8px nearest that edge, a `<div class="handle">` that `connect()` adds. Under the pointer, and while it is dragged, the edge takes `--shell-accent`; only its colour changes, so nothing moves.
 
-- The menu and side take the width the pointer gives them, and main the rest. The line between side and more trades width between the two, and main does not move.
-- No column is dragged below its least width, the menu below 160px, or main below its own least width.
-- The widths are kept in the browser's `localStorage`, under `shell-widths`, so the next page opens with them. Where the browser refuses storage, as in a frame with `sandbox="allow-scripts"`, they last while the page is open.
-- A double-click on an edge forgets its column's width, and the column returns to its own.
+- The menu and side take the width the pointer gives them, and main the rest; the other columns hold their widths. The line between side and more trades width between the two, and main does not move.
+- No column is dragged below its least width, the menu below 160px, or main below its own least width. Where the window is short of room, side and more may already be narrower than their least widths; an edge then lets them narrow no further.
+- The widths the columns have when the pointer lets go are kept in the browser's `localStorage`, under `shell-widths`, so the next page opens with them. Where the browser refuses storage, as in a frame with `sandbox="allow-scripts"`, they last while the page is open.
+- A double-click on the menu's or side's edge forgets that column's width, and the column returns to its own. A double-click on the line between side and more forgets both their widths.
 - `#shell` has the class `resizing` while an edge is dragged.
 
 ### Colours and type

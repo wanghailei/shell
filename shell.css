@@ -16,8 +16,10 @@
 		in :root, unlayered or in a layer after shell, since a layer before shell loses to these.
 		Side and more have no width of their own until the page sets --shell-side-width or --shell-more-width, or a pointer
 		drags their edge (shell.js): until then each layout gives them the width it shows them at, below.
-		Main has none: it takes what the other columns leave, and no less than its least width. A least width is in px,
-		since shell.js reads it to stop a dragged edge there. */
+		Main has none: it takes what the other columns leave, and no less than its least width.
+		The least widths are registered as lengths: the browser then gives them to shell.js in px, whatever unit the page
+		writes them in (shell.js stops a dragged edge there), and a value that is no length falls back to the registered
+		one instead of breaking the grid. The registered value and the one in :root are the same. */
 
 	:root {
 		--shell-menu-width: 240px;
@@ -25,6 +27,10 @@
 		--shell-side-min-width: 450px;
 		--shell-more-min-width: 450px;
 	}
+
+	@property --shell-main-min-width { syntax: "<length>"; inherits: true; initial-value: 400px; }
+	@property --shell-side-min-width { syntax: "<length>"; inherits: true; initial-value: 450px; }
+	@property --shell-more-min-width { syntax: "<length>"; inherits: true; initial-value: 450px; }
 
 	/* ---- The grid and its six layouts ------------------------------------------------------
 		Every layout has four tracks, one per column, and hides a column with 0px. The same number of tracks

@@ -63,9 +63,9 @@ function layoutShowing( { menu, side, more } ) {
 // connect( shell ) puts a handle on each edge a pointer may drag: the menu's right edge, and side's and more's left edges.
 // Dragging one sets the width of the column it belongs to, as the custom property shell.css reads (--shell-menu-width,
 // --shell-side-width, --shell-more-width), on #shell; main, the one column with no width of its own, takes what the others
-// leave. The edge between side and more trades width between the two. The pointer drags no column below its least width,
-// and main below its own. The widths are kept in the browser's storage, so the next page opens with them; a double-click on
-// an edge forgets its column's width, and the column returns to its own.
+// leave, and the others hold theirs. The edge between side and more trades width between the two. The pointer drags no column
+// below its least width, and main below its own. The widths are kept in the browser's storage, so the next page opens with
+// them; a double-click on an edge forgets the widths it sets, and the columns return to their own.
 //
 // The objects, before their classes (CODING 2.2):
 // - An Edge knows its column, and what a move of the pointer by so many pixels does to which widths. The three edges differ
@@ -107,7 +107,11 @@ class Edge {
 		this.handle = document.createElement( "div" )
 		this.handle.className = "handle"
 		this.handle.setAttribute( "aria-hidden", "true" )     // a pointer's alone: the keyboard has nothing to do with it
-		this.handle.addEventListener( "pointerdown", event => new Drag( this, event ).start() )
+		this.drag = null
+		this.handle.addEventListener( "pointerdown", event => this.grab( event ) )
+		this.handle.addEventListener( "pointermove", event => this.drag?.move( event ) )
+		// comes when the pointer is let go, and when the browser takes the pointer away
+		this.handle.addEventListener( "lostpointercapture", () => this.letGo() )
 		this.handle.addEventListener( "dblclick", () => this.widths.forget( this.names ) )
 	}
 
@@ -115,8 +119,22 @@ class Edge {
 		this.column.append( this.handle )
 	}
 
+	// A drag still under way ends here: once the handle is gone, the browser tells the document it lost the pointer, not the handle.
 	detach() {
+		this.letGo()
 		this.handle.remove()
+	}
+
+	// The main button alone drags; the others open a menu or scroll.
+	grab( event ) {
+		if( event.button !== 0 ) return
+		this.drag = new Drag( this, event )
+		this.drag.start()
+	}
+
+	letGo() {
+		this.drag?.end()
+		this.drag = null
 	}
 
 	get shell() {
@@ -156,6 +174,9 @@ class MoreEdge extends Edge {
 
 // One drag of an edge, from the press to the release. The handle holds the pointer (setPointerCapture), so the drag goes on
 // wherever the pointer goes, over a frame or out of the window; #shell is marked resizing, so the columns follow at once.
+// Every column that shows, but main, holds the width it had as the drag started, unless the edge changes it: shell.css lets
+// side and more give way as well as main where the window is short of room, and a drag must move only the two columns
+// beside its edge. The widths the drag leaves are the ones kept for the next page.
 class Drag {
 	constructor( edge, event ) {
 		this.edge = edge
@@ -163,26 +184,19 @@ class Drag {
 		this.pointer = event.pointerId
 		this.from = event.clientX
 		this.resized = null
-		this.move = this.move.bind( this )
-		this.end = this.end.bind( this )
 	}
 
 	start() {
 		this.edge.handle.setPointerCapture( this.pointer )
-		this.edge.handle.addEventListener( "pointermove", this.move )
-		this.edge.handle.addEventListener( "lostpointercapture", this.end )
 		this.edge.shell.classList.add( "resizing" )
 	}
 
 	move( event ) {
-		this.resized = this.edge.widthsAfter( this.room, event.clientX - this.from )
+		this.resized = { ...this.room.held, ...this.edge.widthsAfter( this.room, event.clientX - this.from ) }
 		this.edge.widths.set( this.resized )
 	}
 
-	// lostpointercapture comes when the pointer is let go, and when the browser takes it away
 	end() {
-		this.edge.handle.removeEventListener( "pointermove", this.move )
-		this.edge.handle.removeEventListener( "lostpointercapture", this.end )
 		this.edge.shell.classList.remove( "resizing" )
 		if( this.resized ) this.edge.widths.keep( this.resized )
 	}
@@ -195,7 +209,10 @@ class Room {
 		const style = getComputedStyle( shell )
 		// the columns the page has: it may leave out any of them, though not those beside a handle
 		const columns = COLUMNS.map( name => shell.querySelector( `#${ name }` ) ).filter( Boolean )
+		const shown = columnsShownBy( layoutOf( shell ) )
 		this.widths = Object.fromEntries( columns.map( column => [ column.id, column.getBoundingClientRect().width ] ) )
+		this.heldNames = Object.keys( this.widths ).filter( name => shown[ name ] )      // main is never in shown: it always shows
+		// shell.css registers the least widths as lengths, so the browser gives them in px whatever unit the page wrote
 		this.leastWidths = {
 			menu: MENU_LEAST_WIDTH,
 			main: parseFloat( style.getPropertyValue( "--shell-main-min-width" ) ),
@@ -206,6 +223,11 @@ class Room {
 
 	widthOf( name ) {
 		return this.widths[ name ]
+	}
+
+	// the widths of the columns that show and have a width of their own: all but main
+	get held() {
+		return Object.fromEntries( this.heldNames.map( name => [ name, this.widthOf( name ) ] ) )
 	}
 
 	leastOf( name ) {
