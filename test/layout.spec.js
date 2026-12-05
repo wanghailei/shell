@@ -1,38 +1,23 @@
-import { test, expect } from "@playwright/test"
-import { fileURLToPath } from "node:url"
-
-// example.html is served from the repository at http://shell.test/, without a server: a module script does not load from file://.
-const ROOT = fileURLToPath( new URL( "..", import.meta.url ) )
+import { test, expect, columns, settle } from "./fixtures.js"
 
 test.beforeEach( async ( { page } ) => {
-	await page.route( "http://shell.test/**", route => route.fulfill( { path: ROOT + new URL( route.request().url() ).pathname } ) )
 	await page.goto( "http://shell.test/example.html" )
 } )
-
-// Where each column starts and how wide it is, in CSS pixels.
-async function columns( page ) {
-	return page.evaluate( () => Object.fromEntries( [ "menu", "main", "side", "more" ].map( id => {
-		const box = document.getElementById( id )?.getBoundingClientRect()
-		return [ id, box && { left: box.left, width: box.width } ]
-	} ) ) )
-}
-
-async function settle( page ) {
-	await page.waitForTimeout( 400 )    // the layouts slide for 0.2s
-}
 
 // The window is 1728 × 1117. Inside the shell's own 1px border the columns have 1726 × 1115, from (1, 1).
 const INSIDE = 1726
 
-// Menu 240px; side alone takes half of what the menu leaves, up to 864px; side and more take 33% each.
+// Menu 240px; side alone takes half of what the menu leaves, up to 864px; side and more take 33% each, and give way to keep
+// main at its least, 400px, when the menu shows as well.
 const BOTH = INSIDE * 0.33
+const BOTH_BESIDE_MENU = ( INSIDE - 240 - 400 ) / 2
 const WIDTHS = {
 	"show-main": { menu: 0, main: INSIDE, side: 0, more: 0 },
 	"show-menu-main": { menu: 240, main: INSIDE - 240, side: 0, more: 0 },
 	"show-main-side": { menu: 0, main: INSIDE / 2, side: INSIDE / 2, more: 0 },
 	"show-menu-main-side": { menu: 240, main: ( INSIDE - 240 ) / 2, side: ( INSIDE - 240 ) / 2, more: 0 },
 	"show-main-side-more": { menu: 0, main: INSIDE - 2 * BOTH, side: BOTH, more: BOTH },
-	"show-menu-main-side-more": { menu: 240, main: INSIDE - 240 - 2 * BOTH, side: BOTH, more: BOTH },
+	"show-menu-main-side-more": { menu: 240, main: 400, side: BOTH_BESIDE_MENU, more: BOTH_BESIDE_MENU },
 }
 
 for( const [ layout, widths ] of Object.entries( WIDTHS ) ) {

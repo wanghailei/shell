@@ -1,6 +1,7 @@
 #!/bin/sh
-# Carson runs this before a task lands. Install first with: mise install && npm install
+# Whoever lands a task runs this first, on a machine kept for tests, such as a Linux VM: the browser tests open a browser.
+# Install first with: mise install && npm install. SHELL_CHROME names the browser where Google Chrome is not installed.
 set -e
 cd "$( dirname "$0" )/.."
 npm test
-npx playwright test --reporter=line
+npm run test:browser -- --reporter=line

@@ -1,4 +1,4 @@
-/* Shell 0.1.0 · github.com/wanghailei/shell */
+/* Shell 0.2.0 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.
@@ -12,18 +12,24 @@
 		Shell reads two of the page's own tokens and falls back where the page has none:
 			--base-space    40px                          the row height, an icon cell, and the inset
 			--base-border   solid 1px var(--shell-edge)   around the shell, between columns, under a head, over a foot
-		They are the page's to declare, so Shell never declares them. Its own three widths it declares here;
-		a page sets its own in :root, unlayered or in a layer after shell, since a layer before shell loses to these. */
+		They are the page's to declare, so Shell never declares them. Its own widths it declares here; a page sets its own
+		in :root, unlayered or in a layer after shell, since a layer before shell loses to these.
+		Side and more have no width of their own until the page sets --shell-side-width or --shell-more-width, or a pointer
+		drags their edge (shell.js): until then each layout gives them the width it shows them at, below.
+		Main has none: it takes what the other columns leave, and no less than its least width. A least width is in px,
+		since shell.js reads it to stop a dragged edge there. */
 
 	:root {
 		--shell-menu-width: 240px;
-		--shell-main-width: minmax(240px, 1fr);
-		--shell-side-more-width: clamp(450px, 33%, 800px);    /* side and more, when both show */
+		--shell-main-min-width: 400px;
+		--shell-side-min-width: 450px;
+		--shell-more-min-width: 450px;
 	}
 
 	/* ---- The grid and its six layouts ------------------------------------------------------
 		Every layout has four tracks, one per column, and hides a column with 0px. The same number of tracks
-		lets grid-template-columns slide from one layout to the next. */
+		lets grid-template-columns slide from one layout to the next. Side and more take their width when there is
+		room for it, and give way, down to nothing, before main goes below its least width. */
 
 	#shell {
 		display: grid;
@@ -36,32 +42,32 @@
 
 	/* | main | */
 	#shell.show-main {
-		grid-template-columns: 0px var(--shell-main-width) 0px 0px;
+		grid-template-columns: 0px minmax(var(--shell-main-min-width), 1fr) 0px 0px;
 	}
 
 	/* | menu | main | */
 	#shell.show-menu-main {
-		grid-template-columns: var(--shell-menu-width) var(--shell-main-width) 0px 0px;
+		grid-template-columns: var(--shell-menu-width) minmax(var(--shell-main-min-width), 1fr) 0px 0px;
 	}
 
 	/* | main | side | : side takes half, up to 864px */
 	#shell.show-main-side {
-		grid-template-columns: 0px var(--shell-main-width) clamp(0px, 50%, 864px) 0px;
+		grid-template-columns: 0px minmax(var(--shell-main-min-width), 1fr) minmax(0px, var(--shell-side-width, clamp(0px, 50%, 864px))) 0px;
 	}
 
 	/* | menu | main | side | : side takes half of what the menu leaves, up to 864px */
 	#shell.show-menu-main-side {
-		grid-template-columns: var(--shell-menu-width) var(--shell-main-width) clamp(0px, calc((100% - var(--shell-menu-width)) / 2), 864px) 0px;
+		grid-template-columns: var(--shell-menu-width) minmax(var(--shell-main-min-width), 1fr) minmax(0px, var(--shell-side-width, clamp(0px, calc((100% - var(--shell-menu-width)) / 2), 864px))) 0px;
 	}
 
-	/* | main | side | more | */
+	/* | main | side | more | : side and more take a third each, from 450px to 800px */
 	#shell.show-main-side-more {
-		grid-template-columns: 0px var(--shell-main-width) var(--shell-side-more-width) var(--shell-side-more-width);
+		grid-template-columns: 0px minmax(var(--shell-main-min-width), 1fr) minmax(0px, var(--shell-side-width, clamp(450px, 33%, 800px))) minmax(0px, var(--shell-more-width, clamp(450px, 33%, 800px)));
 	}
 
 	/* | menu | main | side | more | */
 	#shell.show-menu-main-side-more {
-		grid-template-columns: var(--shell-menu-width) var(--shell-main-width) var(--shell-side-more-width) var(--shell-side-more-width);
+		grid-template-columns: var(--shell-menu-width) minmax(var(--shell-main-min-width), 1fr) minmax(0px, var(--shell-side-width, clamp(450px, 33%, 800px))) minmax(0px, var(--shell-more-width, clamp(450px, 33%, 800px)));
 	}
 
 	/* ---- Columns ---------------------------------------------------------------------------
@@ -93,6 +99,40 @@
 	#main { grid-column: 2; }
 	#side { grid-column: 3; border-left: var(--base-border, solid 1px var(--shell-edge)); }
 	#more { grid-column: 4; border-left: var(--base-border, solid 1px var(--shell-edge)); }
+
+	/* ---- Edges ------------------------------------------------------------------------------
+		shell.js's connect() puts a handle on the edge a pointer may drag: the menu's right edge, side's and more's left.
+		It lies over the column's own 8px nearest that edge, above what is there, and is a pointer's alone. Under the pointer
+		and while dragged, the column's border takes the accent colour: a colour only, so nothing moves. */
+
+	#menu,
+	#side,
+	#more {
+		position: relative;       /* the handles sit at the columns' edges */
+	}
+
+	.handle {
+		position: absolute;
+		inset-block: 0px;
+		width: 8px;
+		cursor: col-resize;
+		touch-action: none;       /* a finger drags the edge instead of scrolling the page */
+	}
+
+	#menu > .handle { right: 0px; }
+	#side > .handle,
+	#more > .handle { left: 0px; }
+
+	#menu:has(> .handle:is(:hover, :active)) { border-right-color: var(--shell-accent); }
+	#side:has(> .handle:is(:hover, :active)),
+	#more:has(> .handle:is(:hover, :active)) { border-left-color: var(--shell-accent); }
+
+	/* While an edge is dragged, the columns follow the pointer at once, and nothing under it is selected. */
+	#shell.resizing {
+		transition: none;
+		cursor: col-resize;
+		user-select: none;
+	}
 
 	/* ---- Rows ------------------------------------------------------------------------------
 		A head, neck or foot is an icon cell, the title, then one icon cell for each element after the title.

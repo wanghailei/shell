@@ -73,15 +73,28 @@ Shell reads two of your page's tokens, and uses its own value where you set none
 | `--base-space` | `40px` | The row height, an icon cell, and the inset |
 | `--base-border` | `solid 1px` in Shell's edge colour | Around the shell, between columns, under a head, over a foot |
 
-It declares three widths of its own. Set yours in `:root`, unlayered or in a layer after `shell`:
+It declares a width and three least widths of its own. Set yours in `:root`, unlayered or in a layer after `shell`:
 
 | Property | Default | |
 |---|---|---|
 | `--shell-menu-width` | `240px` | |
-| `--shell-main-width` | `minmax(240px, 1fr)` | |
-| `--shell-side-more-width` | `clamp(450px, 33%, 800px)` | Side and more, when both show |
+| `--shell-main-min-width` | `400px` | Main takes what the other columns leave, and no less than this |
+| `--shell-side-min-width` | `450px` | The least width a pointer drags side to |
+| `--shell-more-min-width` | `450px` | The least width a pointer drags more to |
 
-Side on its own takes half the width that the menu leaves, up to 864px.
+Give a least width in px: `shell.js` reads it to stop a dragged edge there.
+
+Side and more have no width of their own until you set `--shell-side-width` or `--shell-more-width`, or a pointer drags their edge. Until then, side on its own takes half the width that the menu leaves, up to 864px; side and more together take a third each, from 450px to 800px. Side and more give way, down to nothing, before main goes below its least width.
+
+### Dragging an edge
+
+Once `shell.connect()` has run (see below), a pointer widens a column by dragging its edge: the menu's right edge, side's left edge, and more's left edge, which is the line between side and more. The handle is the column's 8px nearest that edge, a `<div class="handle">` that `connect()` adds. Under the pointer, and while it is dragged, the edge takes `--shell-accent`; only its colour changes, so nothing moves.
+
+- The menu and side take the width the pointer gives them, and main the rest. The line between side and more trades width between the two, and main does not move.
+- No column is dragged below its least width, the menu below 160px, or main below its own least width.
+- The widths are kept in the browser's `localStorage`, under `shell-widths`, so the next page opens with them. Where the browser refuses storage, as in a frame with `sandbox="allow-scripts"`, they last while the page is open.
+- A double-click on an edge forgets its column's width, and the column returns to its own.
+- `#shell` has the class `resizing` while an edge is dragged.
 
 ### Colours and type
 
@@ -105,7 +118,7 @@ The type is 13px on 1.6, in `"Berkeley Mono Variable", "IBM Plex Mono", monospac
 
 ## The JavaScript
 
-`shell.js` exports five functions. Each takes the `#shell` element and changes its layout class; its other classes stay.
+`shell.js` exports seven functions, each taking the `#shell` element. Five change its layout class; its other classes stay.
 
 ```js
 import * as shell from "shell"
@@ -120,17 +133,26 @@ shell.hideMore( element )     // hide more, keep side
 
 If `#shell` has none of the six classes, the function throws an error that names them. A column the layout hides is hidden from the keyboard and screen readers as well.
 
+The other two give the columns their edges, for a pointer to drag, and take them away again:
+
+```js
+shell.connect( element )      // once the page is drawn: the edges, and the widths kept from the last page
+shell.disconnect( element )   // before the page goes, as when Turbo replaces it
+```
+
+Connecting twice does nothing more. Without `connect()`, the frame works as before, with no edges to drag.
+
 ## Using it
 
-Copy both files from a release tag, such as `v0.1.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy both files from a release tag, such as `v0.2.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 ### A Rails app with Propshaft and importmap-rails
 
-- `app/assets/stylesheets/shell.0.1.0.css`. Keep it under `app/assets`, so that `stylesheet_link_tag :app` links it after `application.css`, which names the layers. `stylesheet_link_tag :app, "shell"` does not work: Propshaft replaces the whole list with the files under `app/assets`.
-- `vendor/javascript/shell.0.1.0.js`, and in `config/importmap.rb`:
+- `app/assets/stylesheets/shell.0.2.0.css`. Keep it under `app/assets`, so that `stylesheet_link_tag :app` links it after `application.css`, which names the layers. `stylesheet_link_tag :app, "shell"` does not work: Propshaft replaces the whole list with the files under `app/assets`.
+- `vendor/javascript/shell.0.2.0.js`, and in `config/importmap.rb`:
 
 ```ruby
-pin "shell", to: "shell.0.1.0.js"
+pin "shell", to: "shell.0.2.0.js"
 ```
 
 - A Stimulus controller of your own calls it, so your markup and Turbo Streams keep calling `shell#showSide` and the rest:
@@ -141,6 +163,9 @@ import { Controller } from "@hotwired/stimulus"
 import * as shell from "shell"
 
 export default class extends Controller {
+	connect() { shell.connect( this.element ) }
+	disconnect() { shell.disconnect( this.element ) }
+
 	toggleMenu() { shell.toggleMenu( this.element ) }
 	showSide() { shell.showSide( this.element ) }
 	hideSide() { shell.hideSide( this.element ) }
@@ -151,12 +176,12 @@ export default class extends Controller {
 
 ### A page built into one file
 
-Read both files at the tag and inline them: the CSS in a `<style>` after `@layer reset, shell;`, and the JavaScript, as it is, at the top of a `<script type="module">`, where the five functions are then in scope by name. A page opened from disk (`file://`) cannot import module files, but it runs inline module scripts.
+Read both files at the tag and inline them: the CSS in a `<style>` after `@layer reset, shell;`, and the JavaScript, as it is, at the top of a `<script type="module">`, where the seven functions are then in scope by name. A page opened from disk (`file://`) cannot import module files, but it runs inline module scripts.
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.1.0:shell.css
-git show v0.1.0:shell.js
+git show v0.2.0:shell.css
+git show v0.2.0:shell.js
 ```
 
 ### Any other page
@@ -165,11 +190,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.1.0/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.2.0/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.1.0/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.1.0/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.2.0/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.2.0/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -177,18 +202,20 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.1.0:shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.2.0:shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it
 
 ```sh
 mise install            # Node, pinned in mise.toml
-npm install             # Playwright, for the browser tests; it uses your installed Google Chrome
-npm test                # every change from every layout, with coverage
-npm run test:browser    # example.html in Chrome: widths, scrolling, insets, sliding, keyboard
-bin/check               # both, as Carson runs them before a change lands
+npm install             # Playwright, for the browser tests
+npm test                # every change from every layout
+npm run test:browser    # example.html in Chrome: widths, dragging, scrolling, insets, sliding, keyboard; then coverage
+bin/check               # both, as whoever lands a change runs them first
 ```
+
+The browser tests open a browser, so run them on a machine kept for tests, such as a Linux VM, not on your own desktop. They use Google Chrome, or the Chrome or Chromium that `SHELL_CHROME` names, such as `SHELL_CHROME=/usr/bin/chromium`; Playwright downloads none. `npm run test:browser` fails if any part of `shell.js` ran in neither suite, so run `npm test` first: the two add up.
 
 ## Licence
 

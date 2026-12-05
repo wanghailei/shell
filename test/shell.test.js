@@ -63,8 +63,8 @@ const CHANGES = {
 	},
 }
 
-test( "shell.js exports exactly the five changes", () => {
-	assert.deepEqual( Object.keys( shell ).sort(), Object.keys( CHANGES ).sort() )
+test( "shell.js exports exactly the five changes, and connect and disconnect", () => {
+	assert.deepEqual( Object.keys( shell ).sort(), [ ...Object.keys( CHANGES ), "connect", "disconnect" ].sort() )
 } )
 
 for( const [ change, landings ] of Object.entries( CHANGES ) ) {

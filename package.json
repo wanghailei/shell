@@ -4,8 +4,8 @@
 	"type": "module",
 	"description": "Development only: Shell ships shell.css and shell.js, and nothing here is installed by an app.",
 	"scripts": {
-		"test": "node --test --experimental-test-coverage --test-coverage-include=shell.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js",
-		"test:browser": "playwright test"
+		"test": "rm -rf coverage && NODE_V8_COVERAGE=coverage/node node --test test/*.test.js",
+		"test:browser": "playwright test && node test/coverage.js"
 	},
 	"devDependencies": {
 		"@playwright/test": "1.63.0"
