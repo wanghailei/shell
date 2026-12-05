@@ -31,6 +31,7 @@ test( "When more opens in a window 1280px wide, the menu and main fold away and 
 	expect( shown.menu.width ).toBeLessThanOrEqual( 1 )
 	expect( shown.main.width ).toBeLessThanOrEqual( 1 )
 	expect( shown.side.width + shown.more.width ).toBeCloseTo( 1278, 0 )
+	expect( shown.side.width, "side and more share the window evenly" ).toBeCloseTo( shown.more.width, 0 )
 	await expect( page.locator( "#side > .handle" ), "side's edge, against nothing" ).toBeHidden()
 
 	await page.locator( "#more" ).getByTitle( "Close more" ).click()

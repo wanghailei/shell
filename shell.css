@@ -1,4 +1,4 @@
-/* Shell 0.3.2 · github.com/wanghailei/shell */
+/* Shell 0.3.3 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.
@@ -110,6 +110,11 @@
 	#shell.fold-main {
 		--_main-track: 0px;
 		--_side-track: minmax(max(0px, min(var(--shell-side-min-width), 100% - var(--_menu-width))), 1fr);
+	}
+
+	/* With main folded, more shares the room evenly with side, unless a pointer has dragged it to a width of its own. */
+	#shell.fold-main:not(.fold-side):is(.show-main-side-more, .show-menu-main-side-more) {
+		--_more-track: minmax(0px, var(--shell-more-width, 1fr));
 	}
 
 	#shell.fold-side {
