@@ -178,7 +178,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.7.0"
+gem "shell", github: "wanghailei/shell", tag: "v0.7.1"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -214,7 +214,7 @@ eagerLoadControllersFrom( "shell/controllers", application )
 
 ### Inline editing
 
-One attribute of a record, corrected where it is read. The `editable` helper renders the field read, with its value and a pencil that shows only while the pointer is over the field; its place is kept, so nothing moves when it shows. The pencil opens the field, with a × beside it. Once the value differs from the one the field opened with, a ✓ shows between them, on the field's line. Enter saves a field, and Cmd or Ctrl with Enter a textarea, where Enter alone starts a new line; Escape or the × closes it unchanged. Leaving a field saves a change and drops an unchanged value, and opening another field leaves the open one: one field is edited at a time. The field is white on Shell's grey, with no line under it.
+One attribute of a record, corrected where it is read. The `editable` helper renders the field read, with its value and a pencil that shows only while the pointer is over the field; its place is kept, so nothing moves when it shows. The pencil opens the field, with a × beside it. Once the value differs from the one the field opened with, a ✓ shows between them, on the field's line: the primary button, solid blue with a white tick, while × stays a plain icon button, the three touching. Enter saves a field, and Cmd or Ctrl with Enter a textarea, where Enter alone starts a new line; Escape or the × closes it unchanged. Leaving a field saves a change and drops an unchanged value, and opening another field leaves the open one: one field is edited at a time. The field is white on Shell's grey, with no line under it.
 
 Link its stylesheet with Shell's, name its layer after `shell`, and register Shell's controllers, which the engine pins under `shell/controllers`:
 
@@ -275,7 +275,7 @@ A virtual attribute, such as a key kept in encrypted credentials, is declared th
 
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.7.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.7.1`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -283,8 +283,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.7.0:app/assets/stylesheets/shell.css
-git show v0.7.0:app/javascript/shell.js
+git show v0.7.1:app/assets/stylesheets/shell.css
+git show v0.7.1:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -293,11 +293,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.1/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.0/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.0/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.1/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.1/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -305,7 +305,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.7.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.7.1:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

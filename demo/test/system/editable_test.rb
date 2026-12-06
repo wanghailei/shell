@@ -58,6 +58,29 @@ class EditableTest < ApplicationSystemTestCase
 		assert field( :name ).has_no_button?( "Save" )
 	end
 
+	# Shell 0.7.1: Hailei's design (Space's 组件库, design 04).
+	test "When a value changes, ✓ is the primary button, solid blue with a white tick, × stays plain, and both touch the field" do
+		open_field :name
+		field( :name ).find( "input.editable-input" ).send_keys " West"
+		assert field( :name ).has_button?( "Save" )
+		find( "#main .head .title" ).hover
+
+		look = evaluate_script( <<~JS )
+			( () => {
+				const field = document.getElementById( "#{ dom_id( @store, :name ) }" )
+				const style = selector => getComputedStyle( field.querySelector( selector ) )
+				const edge = selector => field.querySelector( selector ).getBoundingClientRect()
+				return { save: style( ".editable-save" ).backgroundColor, tick: style( ".editable-save" ).color, cancel: style( ".editable-cancel" ).backgroundColor,
+					input: edge( ".editable-input" ).right, saveLeft: edge( ".editable-save" ).left, saveRight: edge( ".editable-save" ).right, cancelLeft: edge( ".editable-cancel" ).left }
+			} )()
+		JS
+		assert_equal "rgb(15, 98, 254)", look[ "save" ]
+		assert_equal "rgb(255, 255, 255)", look[ "tick" ]
+		assert_equal "rgba(0, 0, 0, 0)", look[ "cancel" ]
+		assert_equal look[ "input" ], look[ "saveLeft" ]
+		assert_equal look[ "saveRight" ], look[ "cancelLeft" ]
+	end
+
 	test "When the pencil opens a field, what is typed goes at the end of its value" do
 		open_field :name
 		field( :name ).find( "input.editable-input" ).send_keys " West"

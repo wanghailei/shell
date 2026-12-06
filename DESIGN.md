@@ -54,7 +54,7 @@ Hailei set these out on 6 December 2026; the `editable` helper and controller ke
 
 1. **The pencil shows only while the pointer is over a field's row**, its label as well (`editable-row`), or the keyboard is on the pencil. Its place is kept while it is unseen, so nothing moves when it shows.
 2. **Only the pencil opens a field.** A page never shows rows of fields open, or rows of ✓ and ×.
-3. **✓ shows only once the value has changed**, and ✓ and × sit on the field's line.
+3. **✓ shows only once the value has changed**, and ✓ and × sit on the field's line, touching it and each other. ✓ is the primary button, solid blue with a white tick; × is a plain icon button.
 4. **One field is edited at a time.** Opening another leaves the open one.
 5. **The field is white on the grey background**, with no line under it.
 6. **Enter saves**, and Cmd or Ctrl with Enter in a textarea; **Escape cancels**; **leaving a field saves** a change.

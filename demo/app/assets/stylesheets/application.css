@@ -37,6 +37,19 @@
 		background: var(--cds-layer-01, light-dark(#ffffff, #262626));
 	}
 
+	/* A link in a neck, such as a store's Details: Carbon's link colours in the page's own type, underlined only under the
+		pointer. Behaviour (by eye): the demo's screenshots. */
+	.demo-link {
+		color: var(--cds-link-primary, light-dark(#0f62fe, #78a9ff));
+		font: inherit;
+		text-decoration: none;
+	}
+
+	.demo-link:hover {
+		color: var(--cds-link-primary-hover, light-dark(#0043ce, #a6c8ff));
+		text-decoration: underline;
+	}
+
 	/* button_to's form takes no cell of its own: its button is the cell. */
 	.demo-button { display: contents; }
 
