@@ -26,6 +26,7 @@ export default class extends Controller {
 
 	cancel( event ) {
 		event?.preventDefault()
+		this.submitting = false
 		this.formTarget.hidden = true
 		this.readTarget.hidden = false
 		this.formTarget.reset()
@@ -59,6 +60,8 @@ export default class extends Controller {
 	}
 
 	handleKeydown( event ) {
+		// Enter that ends a word being composed, as in a Chinese input method, belongs to the input method.
+		if( event.isComposing || event.keyCode === 229 ) return
 		if( event.key === "Escape" ) {
 			event.preventDefault()
 			this.cancel()
@@ -78,7 +81,9 @@ export default class extends Controller {
 		event.preventDefault()
 	}
 
+	// A save the server never answered, as when the network fails, leaves the field open; opening it again starts afresh.
 	open() {
+		this.submitting = false
 		window.dispatchEvent( new CustomEvent( "editable:open", { detail: this } ) )
 		this.readTarget.hidden = true
 		this.formTarget.hidden = false

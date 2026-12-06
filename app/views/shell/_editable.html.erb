@@ -21,7 +21,7 @@
 			<div class="editable-field">
 				<% case type %>
 				<% when :textarea %>
-					<%= form.text_area attribute, class: "editable-input", rows: 3, data: { editable_target: "input" } %>
+					<%= form.text_area attribute, class: "editable-input", rows: 3, data: field_data %>
 				<% when :select %>
 					<%= select_tag param_name, options_for_select( choices, selected_value ), class: "editable-input", data: field_data %>
 				<% when :multi_select %>
@@ -38,7 +38,7 @@
 				<% when :date_selector %>
 					<% date = record.public_send( attribute ) %>
 					<%= hidden_field_tag param_name, date&.strftime( "%Y-%m-%d" ), id: nil, data: { editable_target: "dateValue" } %>
-					<cds-date-picker allow-input="true" close-on-select="true" date-format="m/d/Y" data-editable-target="datePicker">
+					<cds-date-picker allow-input="true" close-on-select="true" date-format="m/d/Y">
 						<cds-date-picker-input kind="single" label-text="" placeholder="mm/dd/yyyy" size="md" value="<%= date&.strftime( "%m/%d/%Y" ) %>" data-editable-target="dateInput" data-action="input->editable#syncDateValue change->editable#syncDateValue"></cds-date-picker-input>
 					</cds-date-picker>
 				<% when :numeric %>

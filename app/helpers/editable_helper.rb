@@ -6,10 +6,10 @@
 #   <%= editable store, :region, type: :select, choices: [ "East", "West" ] %>
 #
 # A save submits the record's form with two more params, editable_attribute and editable_type, so the app's update stream
-# renders the field again:
+# renders the field again, from the same partial the page renders it with, so it keeps its type, choices and placeholder:
 #
 #   <%= turbo_stream.replace dom_id( @store, params[ :editable_attribute ] ) do %>
-#     <%= editable @store, params[ :editable_attribute ], type: params[ :editable_type ] %>
+#     <%= render "stores/field", store: @store, attribute: params[ :editable_attribute ] %>
 #   <% end %>
 #
 # A record whose attribute has an error renders the field still being edited, with the error under it.
@@ -39,6 +39,8 @@ module EditableHelper
 	def editable( record, attribute, type: :text, placeholder: nil, **options )
 		return unless record
 
+		refuse_unless_attribute( record, attribute )
+
 		render "shell/editable",
 			record: record,
 			attribute: attribute.to_sym,
@@ -58,11 +60,20 @@ module EditableHelper
 
 private
 
+	# Why: the update stream names the field from the request (editable_attribute), and the helper reads the field by sending
+	# its name to the record; a name that is no attribute, such as destroy, is refused before anything is sent.
+	def refuse_unless_attribute( record, attribute )
+		return unless record.respond_to?( :has_attribute? )
+		return if record.has_attribute?( attribute )
+
+		raise ArgumentError, "#{ record.model_name.human } has no attribute '#{ attribute }' to edit inline."
+	end
+
 	def normalise_editable_type( raw_type )
 		normalised = EDITABLE_TYPE_ALIASES[ raw_type.to_s.strip.tr( "-", "_" ).to_sym ]
 		return normalised if normalised
 
-		message = "Unknown inline editor type '#{ raw_type }': it is shown as :text. The types are #{ EDITABLE_TYPE_ALIASES.values.uniq.join( ", " ) }."
+		message = "Unknown inline editor type '#{ raw_type }'. The types are #{ EDITABLE_TYPE_ALIASES.values.uniq.join( ", " ) }; it is shown as text."
 		raise ArgumentError, message if strict_inline_editor_types?
 
 		Rails.logger.warn message

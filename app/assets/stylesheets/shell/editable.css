@@ -47,14 +47,14 @@
 	}
 
 	/* The pencil keeps its cell at rest, unseen, so nothing moves when it shows: while the pointer is over the field, or the
-		keyboard is on it. */
+		keyboard is on it. Unseen by its opacity, not its visibility, so the keyboard can still reach it. */
 	.editable-edit {
-		visibility: hidden;
+		opacity: 0;
 	}
 
 	.editable:hover .editable-edit,
 	.editable-edit:focus-visible {
-		visibility: visible;
+		opacity: 1;
 	}
 
 	/* A value no one may edit is a step quieter, and has no pencil. */

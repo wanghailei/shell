@@ -163,7 +163,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 gem "shell", github: "wanghailei/shell", tag: "v0.5.0"
 ```
 
-Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails: no Node, no build step, no CDN.
+Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
 
 An app that copied an earlier Shell deletes its copies first: `app/assets/stylesheets/shell.*.css`, `vendor/javascript/shell.*.js`, and the `shell` pin in its `config/importmap.rb`. Otherwise `stylesheet_link_tag :app` still links the old stylesheet, and the app's own pin wins over the engine's, so the page runs the old JavaScript.
 
@@ -229,7 +229,7 @@ In a view:
 <%= editable store, :created_at, text: l( store.created_at.to_date ), editable: false %>
 ```
 
-The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relation_lookup`, and, with Carbon's web components loaded, `:date_selector` and `:multi_select`. A save submits the record's form to its own path, or to `url:`, with two more params, `editable_attribute` and `editable_type`. The update renders the field again, read, or still open with its error under it when the record has one for that attribute, and says what happened in `side_foot_notice`. Render each field from one partial, for the page and the update alike, so a field rendered again keeps its type, choices and placeholder:
+The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relation_lookup` (a text field, as in bos), and, with Carbon's web components loaded, `:date_selector` and `:multi_select`. A save submits the record's form to its own path, or to `url:`, with two more params, `editable_attribute` and `editable_type`. The update renders the field again, read, or still open with its error under it when the record has one for that attribute, and says what happened in `side_foot_notice`. Render each field from one partial, for the page and the update alike, so a field rendered again keeps its type, choices and placeholder:
 
 ```erb
 <%# app/views/stores/update.turbo_stream.erb; stores/_field renders `editable` with that attribute's options %>

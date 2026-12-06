@@ -7,6 +7,13 @@ class EditableHelperTest < ActionView::TestCase
 		@store = stores( :hangzhou )
 	end
 
+	test "When the name given is no attribute of the record, the helper refuses it" do
+		assert_raises( ArgumentError ) do
+			editable @store, :destroy
+		end
+		assert Store.exists?( @store.id )
+	end
+
 	test "When a type is named by one of its other names, the field carries its own name" do
 		html = editable @store, :created_at, type: "date-selector"
 

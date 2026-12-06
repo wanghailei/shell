@@ -19,6 +19,13 @@ class EditableTest < ApplicationSystemTestCase
 		assert_equal place.to_h, pencil.rect.to_h
 	end
 
+	test "When the keyboard reaches a field's pencil, the pencil shows" do
+		pencil = field( :name ).find( ".editable-edit", visible: :all )
+		pencil.execute_script( "this.focus()" )
+
+		assert pencil.visible?
+	end
+
 	test "When the pencil is pressed, the field opens with × and no ✓" do
 		open_field :name
 
@@ -108,6 +115,25 @@ class EditableTest < ApplicationSystemTestCase
 		assert_equal "Hangzhou Lake Store", @store.reload.name
 	end
 
+	test "When a textarea is left after a change, the change is saved" do
+		open_field :notes
+		field( :notes ).find( "textarea" ).send_keys [ :end ], " Closes at six."
+		find( "#side .neck" ).click
+
+		assert field( :notes ).has_css?( ".editable-value", text: "Opens at nine. Closes at six." )
+		assert_equal "Opens at nine. Closes at six.", @store.reload.notes
+	end
+
+	test "When Enter ends a word being composed, as in a Chinese input method, nothing is saved" do
+		open_field :name
+		input = field( :name ).find( "input.editable-input" )
+		input.send_keys "店"
+		input.execute_script( "this.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true } ) )" )
+
+		assert field( :name ).has_css?( "input.editable-input" )
+		assert_equal "Hangzhou Store", @store.reload.name
+	end
+
 	test "When Cmd or Ctrl and Enter are pressed in a textarea, it is saved; Enter alone starts a new line" do
 		open_field :notes
 		notes = field( :notes ).find( "textarea" )
@@ -120,8 +146,7 @@ class EditableTest < ApplicationSystemTestCase
 
 	test "When a save renders a field again, it keeps the placeholder the page gave it" do
 		open_field :notes
-		field( :notes ).find( "textarea" ).fill_in with: ""
-		field( :notes ).find( "textarea" ).send_keys [ :control, :enter ]
+		field( :notes ).find( "textarea" ).send_keys [ :control, "a" ], :backspace, [ :control, :enter ]
 
 		assert field( :notes ).has_css?( ".editable-value", text: "No notes" )
 	end
