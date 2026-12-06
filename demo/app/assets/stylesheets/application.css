@@ -6,7 +6,39 @@
 }
 
 @layer demo {
+	/* The menu's links and main's stores, as rows of one cell's height; hover changes only a colour. */
+	.demo-menu,
 	.demo-stores { list-style: none; }
+
+	.demo-menu a,
+	.demo-stores a {
+		display: block;
+		line-height: var(--base-space, 40px);
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.demo-menu a:hover,
+	.demo-stores a:hover { background: var(--cds-background-hover, light-dark(rgba(141, 141, 141, 0.12), rgba(141, 141, 141, 0.16))); }
+
+	.demo-menu a[aria-current="page"] { font-weight: 600; }
+
+	/* The same stores as pictures, the other view of the view switch: cards that fill the body's width. */
+	.demo-stores--pictures {
+		display: grid;
+		grid-template-columns: repeat( auto-fill, minmax( 160px, 1fr ) );
+		gap: 16px;
+	}
+
+	.demo-stores--pictures a {
+		height: 120px;
+		padding: 16px;
+		line-height: 1.6;
+		background: var(--cds-layer-01, light-dark(#ffffff, #262626));
+	}
+
+	/* button_to's form takes no cell of its own: its button is the cell. */
+	.demo-button { display: contents; }
 
 	.demo-properties {
 		display: grid;
@@ -26,6 +58,8 @@
 		line-height: var(--base-space, 40px);
 		color: var(--shell-quiet);
 	}
+
+	.demo-facts dd { line-height: var(--base-space, 40px); }
 
 	.notice--error { color: var(--cds-text-error, light-dark(#da1e28, #ff8389)); }
 }

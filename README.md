@@ -178,7 +178,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.6.0"
+gem "shell", github: "wanghailei/shell", tag: "v0.7.0"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -206,11 +206,11 @@ eagerLoadControllersFrom( "shell/controllers", application )
 | Controller | On | What it does |
 |---|---|---|
 | `shell` | `#shell` | connects Shell while `#shell` is on the page; its actions `shell#toggleMenu`, `shell#showSide`, `shell#hideSide`, `shell#showMore` and `shell#hideMore` change the layout |
-| `column` | side, more | each column's own back and forward (`column#back`, `column#forward`) over the pages its body's Turbo Frame has shown, and its title, neck and foot from what each page gives for them; the markup is in the file's comments |
+| `column` | side, more | each column's own back and forward (`column#back`, `column#forward`) over the pages its body's Turbo Frame has shown, and its title, neck and foot from what each page gives for them; its head leads with back and forward, then the title; the markup is in the file's comments |
 | `carbon` | any element | marks the element `data-carbon="ready"` once Carbon has defined every Carbon element in it, and `"pending"` until then |
 | `editable` | an inline field | the field the `editable` helper renders: see Inline editing |
 
-`demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it.
+`demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it. Every standard is there to click: the menu button, side's and more's back, forward and close, a store opened in side and its details in more, the view switch, the primary button, the edges to drag, the columns that fold, and each field edited inline. Carbon's own components are not in it: an app loads them itself, and the demo fetches nothing from outside.
 
 ### Inline editing
 
@@ -275,7 +275,7 @@ A virtual attribute, such as a key kept in encrypted credentials, is declared th
 
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.6.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.7.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -283,8 +283,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.6.0:app/assets/stylesheets/shell.css
-git show v0.6.0:app/javascript/shell.js
+git show v0.7.0:app/assets/stylesheets/shell.css
+git show v0.7.0:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -293,11 +293,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.6.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.6.0/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.6.0/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.0/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.0/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -305,7 +305,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.6.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.7.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

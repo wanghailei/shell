@@ -116,6 +116,16 @@ test( "a column goes back and forward over the pages its frame has shown, each o
 	await expect( forward ).toBeDisabled()
 } )
 
+test( "a column's head holds back and forward side by side in its first two cells, then the title", async ( { page } ) => {
+	await page.getByTitle( "Side", { exact: true } ).click()
+	await settle( page )
+	const left = selector => page.locator( selector ).evaluate( element => element.getBoundingClientRect().left )
+	const head = await left( "#side .head" )
+	expect( await left( "#side [title=Back]" ) - head ).toBe( 0 )
+	expect( await left( "#side [title=Forward]" ) - head ).toBe( 40 )
+	expect( await left( "#side .title" ) - head ).toBe( 80 )
+} )
+
 test( "a column shows in its head, neck and foot what a page in its body gives for them, and empties what it does not", async ( { page } ) => {
 	await page.getByTitle( "Side", { exact: true } ).click()
 	await settle( page )

@@ -1,4 +1,4 @@
-/* Shell 0.6.0 · github.com/wanghailei/shell */
+/* Shell 0.7.0 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.
@@ -218,6 +218,11 @@
 	}
 
 	.head { grid-row: 1; border-bottom: var(--base-border, solid 1px var(--shell-edge)); }
+
+	/* A column with its own back and forward, the column controller's, leads its head with both, then the title. */
+	[data-controller~="column"] > .head {
+		grid-template-columns: var(--base-space, 40px) var(--base-space, 40px) minmax(0px, 1fr);
+	}
 	.neck { grid-row: 2; color: var(--shell-quiet); }
 	.foot { grid-row: 4; border-top: var(--base-border, solid 1px var(--shell-edge)); color: var(--shell-quiet); }
 

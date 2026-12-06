@@ -1,45 +1,56 @@
-<div id="shell" class="show-menu-main-side">
+<%# Every Shell standard to click: the shell controller connects the frame, whose edges drag and whose columns fold, and its
+	actions change the layout; side and more each go back and forward over what their frames have shown (column); main's head
+	leads with the primary button and switches its view; side's fields are edited inline. %>
+<div id="shell" class="show-menu-main-side" data-controller="shell">
 	<nav id="menu">
-		<div class="head"><span class="logo"></span><span class="title">Shell</span><span></span></div>
-		<div class="neck"><span></span><span class="title"></span><span></span></div>
-		<div class="body"></div>
-		<div class="foot"><span></span><span class="title"><%= Shell::VERSION %></span><span></span></div>
+		<div class="head">
+			<span class="logo"><%= render "shared/icon", name: :cube %></span>
+			<span class="title">Shell</span>
+		</div>
+		<div class="neck"><span></span><span>DEMO</span></div>
+		<div class="body">
+			<ul class="demo-menu">
+				<li><%= link_to "Stores", root_path, aria: { current: "page" } %></li>
+			</ul>
+		</div>
+		<div class="foot"><span></span><span><%= Shell::VERSION %></span></div>
 	</nav>
 	<main id="main">
-		<div class="head"><span></span><span class="title">Stores</span><span></span></div>
-		<div class="neck"><span></span><span class="title"></span><span></span></div>
-		<div class="body">
-			<ul class="demo-stores"><%= render partial: "stores/row", collection: @stores, as: :store %></ul>
+		<div class="head">
+			<button class="icon-button" title="Show or hide the menu" data-action="shell#toggleMenu"><%= render "shared/icon", name: :menu %></button>
+			<span class="title">Stores</span>
+			<div class="view-switch">
+				<%= link_to root_path( view: "rows", store: @store ), class: "icon-button", title: "Rows", aria: { pressed: @view == "rows" } do %><%= render "shared/icon", name: :list %><% end %>
+				<%= link_to root_path( view: "pictures", store: @store ), class: "icon-button", title: "Pictures", aria: { pressed: @view == "pictures" } do %><%= render "shared/icon", name: :grid %><% end %>
+			</div>
+			<%= button_to stores_path, class: "icon-button icon-button--primary", title: "New store", form_class: "demo-button" do %><%= render "shared/icon", name: :add %><% end %>
 		</div>
-		<div class="foot"><span></span><span class="title"></span><span></span></div>
+		<div class="neck"><span></span><span><%= pluralize( @stores.size, "store" ) %></span></div>
+		<div class="body">
+			<ul class="demo-stores demo-stores--<%= @view %>"><%= render partial: "stores/row", collection: @stores, as: :store %></ul>
+		</div>
+		<div class="foot"><span></span><span></span></div>
 	</main>
-	<aside id="side">
-		<div class="head"><span></span><span class="title"><%= @store.name %></span><span></span></div>
-		<div class="neck"><span></span><span class="title">Inline editing</span><span></span></div>
-		<div class="body">
-			<dl class="demo-properties">
-				<div class="editable-row">
-					<dt>Name</dt>
-					<dd><%= render "stores/field", store: @store, attribute: :name %></dd>
-				</div>
-				<div class="editable-row">
-					<dt>Notes</dt>
-					<dd><%= render "stores/field", store: @store, attribute: :notes %></dd>
-				</div>
-				<div class="editable-row">
-					<dt>Region</dt>
-					<dd><%= render "stores/field", store: @store, attribute: :region %></dd>
-				</div>
-				<div class="editable-row">
-					<dt>Staff</dt>
-					<dd><%= render "stores/field", store: @store, attribute: :staff %></dd>
-				</div>
-				<div class="editable-row">
-					<dt>Opened</dt>
-					<dd><%= editable @store, :created_at, text: l( @store.created_at.to_date ), editable: false %></dd>
-				</div>
-			</dl>
+	<aside id="side" data-controller="column">
+		<div class="head">
+			<button class="icon-button" title="Back" disabled data-column-target="back" data-action="column#back"><%= render "shared/icon", name: :back %></button>
+			<button class="icon-button" title="Forward" disabled data-column-target="forward" data-action="column#forward"><%= render "shared/icon", name: :forward %></button>
+			<span class="title" data-column-target="title"></span>
+			<button class="icon-button" title="Close side" data-action="shell#hideSide"><%= render "shared/icon", name: :close %></button>
 		</div>
-		<div class="foot"><span></span><span class="title" id="side_foot_notice"></span><span></span></div>
+		<div class="neck"><span></span><span data-column-target="neck"></span></div>
+		<div class="body"><turbo-frame id="side_body_frame" src="<%= store_path( @store ) %>" data-column-target="frame" data-action="turbo:frame-load->column#load"></turbo-frame></div>
+		<div class="foot"><span></span><span id="side_foot_notice"></span></div>
+	</aside>
+	<aside id="more" data-controller="column">
+		<div class="head">
+			<button class="icon-button" title="Back" disabled data-column-target="back" data-action="column#back"><%= render "shared/icon", name: :back %></button>
+			<button class="icon-button" title="Forward" disabled data-column-target="forward" data-action="column#forward"><%= render "shared/icon", name: :forward %></button>
+			<span class="title" data-column-target="title"></span>
+			<button class="icon-button" title="Close more" data-action="shell#hideMore"><%= render "shared/icon", name: :close %></button>
+		</div>
+		<div class="neck"><span></span><span data-column-target="neck"></span></div>
+		<div class="body"><turbo-frame id="more_body_frame" data-column-target="frame" data-action="turbo:frame-load->column#load"></turbo-frame></div>
+		<div class="foot"><span></span><span></span></div>
 	</aside>
 </div>

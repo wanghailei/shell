@@ -1,0 +1,11 @@
+<%# A store's details in more's frame, beside the store in side. %>
+<turbo-frame id="more_body_frame">
+	<template data-column-target="givenTitle">Details</template>
+	<template data-column-target="givenNeck"><%= @store.name %></template>
+	<dl class="demo-properties demo-facts">
+		<dt>Opened</dt>
+		<dd><%= l( @store.created_at, format: :long ) %></dd>
+		<dt>Last changed</dt>
+		<dd><%= l( @store.updated_at, format: :long ) %></dd>
+	</dl>
+</turbo-frame>

@@ -1,0 +1,18 @@
+<%# A store in side's frame: its name for side's head, a link to its details for side's neck, and its fields, each edited
+	inline; a label and its field are one editable-row, so the pencil shows over either. %>
+<turbo-frame id="side_body_frame">
+	<template data-column-target="givenTitle"><%= @store.name %></template>
+	<template data-column-target="givenNeck"><%= link_to "Details", details_store_path( @store ), data: { turbo_frame: "more_body_frame", action: "shell#showMore" } %></template>
+	<dl class="demo-properties">
+		<% { name: "Name", notes: "Notes", region: "Region", staff: "Staff" }.each do |attribute, label| %>
+			<div class="editable-row">
+				<dt><%= label %></dt>
+				<dd><%= render "stores/field", store: @store, attribute: attribute %></dd>
+			</div>
+		<% end %>
+		<div class="editable-row">
+			<dt>Opened</dt>
+			<dd><%= editable @store, :created_at, text: l( @store.created_at.to_date ), editable: false %></dd>
+		</div>
+	</dl>
+</turbo-frame>

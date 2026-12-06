@@ -1,1 +1,2 @@
-<li id="<%= dom_id store %>"><%= store.name_in_database %></li>
+<%# A store in main's list, a row or a picture as the list is drawn; it opens the store in side. %>
+<li id="<%= dom_id store %>"><%= link_to store.name_in_database, store_path( store ), data: { turbo_frame: "side_body_frame", action: "shell#showSide" } %></li>
