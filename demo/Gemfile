@@ -1,0 +1,18 @@
+source "https://rubygems.org"
+
+# The demo is a Rails app on Shell, as every app of the master's is: the baseline of DEV's Rails guide, with Shell from this
+# repository. Only what the demo uses is here.
+gem "rails", github: "rails/rails", branch: "main"
+gem "propshaft"
+gem "sqlite3"
+gem "puma"
+gem "importmap-rails"
+gem "turbo-rails"
+gem "stimulus-rails"
+
+gem "shell", path: ".."
+
+group :test do
+	gem "capybara"
+	gem "selenium-webdriver"
+end

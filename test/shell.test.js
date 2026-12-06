@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import * as shell from "../shell.js"
+import * as shell from "../app/javascript/shell.js"
 
 // A stand-in for the #shell element: a class list that behaves as the browser's does for the calls shell.js makes.
 function element( ...names ) {

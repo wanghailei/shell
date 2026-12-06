@@ -1,0 +1,6 @@
+/* The layer order, named before shell.css loads: a layer ranks by where it is first named. */
+@layer reset, shell, demo;
+
+@layer reset {
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+}

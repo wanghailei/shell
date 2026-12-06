@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en-GB" style="color-scheme: light dark">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Shell demo</title>
+	<%# application.css names the layers, so it loads before shell.css. %>
+	<%= stylesheet_link_tag :app %>
+	<%= stylesheet_link_tag "shell" %>
+	<%= javascript_importmap_tags %>
+</head>
+<body>
+	<%= yield %>
+</body>
+</html>

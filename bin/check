@@ -1,7 +1,10 @@
 #!/bin/sh
-# Whoever lands a task runs this first, on a machine kept for tests, such as a Linux VM: the browser tests open a browser.
+# The whole suite, the gate of a release, run on a machine kept for tests, such as a Linux VM: the browser tests open a browser.
 # Install first with: mise install && npm install. SHELL_CHROME names the browser where Google Chrome is not installed.
 set -e
 cd "$( dirname "$0" )/.."
 npm test
 npm run test:browser -- --reporter=line
+cd demo
+bundle install --quiet
+bin/rails test:all

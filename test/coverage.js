@@ -14,7 +14,7 @@ function checkCoverage() {
 	if( records( NODE_COVERAGE ).length && olderThanShell( NODE_COVERAGE ) ) return fail( "shell.js changed after npm test last ran, so the node tests' coverage is of an older shell.js. Run npm test, then npm run test:browser." )
 	const runs = [ ...records( COVERAGE ), ...records( NODE_COVERAGE ).flatMap( record => record.result ) ].filter( run => run.url.endsWith( "/shell.js" ) )
 	if( runs.length === 0 ) return fail( "No test loaded shell.js, so its coverage is unknown. Run npm test, then npm run test:browser." )
-	const source = readFileSync( `${ ROOT }shell.js`, "utf8" )
+	const source = readFileSync( `${ ROOT }app/javascript/shell.js`, "utf8" )
 	const ran = new Array( source.length ).fill( false )
 	for( const run of runs ) {
 		runIn( run, source.length ).forEach( ( did, index ) => ran[ index ] ||= did )
@@ -33,7 +33,7 @@ function fail( message ) {
 }
 
 function olderThanShell( folder ) {
-	const changed = statSync( `${ ROOT }shell.js` ).mtimeMs
+	const changed = statSync( `${ ROOT }app/javascript/shell.js` ).mtimeMs
 	return readdirSync( folder ).some( file => statSync( folder + file ).mtimeMs < changed )
 }
 

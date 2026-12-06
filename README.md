@@ -2,7 +2,7 @@
 
 An application's frame for the web, in one CSS file and one small JavaScript module. Up to four columns, **menu | main | side | more**, each in four rows, **head | neck | body | foot**. Only a body scrolls. Which columns show is one layout class on `#shell`, and the columns slide when it changes.
 
-Shell was distilled from the frame of Nexus, a Rails app. Its colours, icons and type follow IBM's [Carbon Design System](https://carbondesignsystem.com). It needs no framework and no build step: copy `shell.css` and `shell.js` into your app.
+Shell was distilled from the frame of Nexus, a Rails app. Its colours, icons and type follow IBM's [Carbon Design System](https://carbondesignsystem.com). A Rails app bundles it as a gem; any other page copies `shell.css` and `shell.js`. It needs no build step.
 
 ## The markup
 
@@ -154,18 +154,28 @@ Connecting twice does nothing more. Without `connect()`, the frame works as befo
 
 ## Using it
 
-Copy both files from a release tag, such as `v0.3.3`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+### A Rails app
 
-### A Rails app with Propshaft and importmap-rails
-
-- `app/assets/stylesheets/shell.0.3.3.css`. Keep it under `app/assets`, so that `stylesheet_link_tag :app` links it after `application.css`, which names the layers. `stylesheet_link_tag :app, "shell"` does not work: Propshaft replaces the whole list with the files under `app/assets`.
-- `vendor/javascript/shell.0.3.3.js`, and in `config/importmap.rb`:
+Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
-pin "shell", to: "shell.0.3.3.js"
+# Gemfile
+gem "shell", github: "wanghailei/shell", tag: "v0.4.0"
 ```
 
-- A Stimulus controller of your own calls it, so your markup and Turbo Streams keep calling `shell#showSide` and the rest:
+Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails: no Node, no build step, no CDN.
+
+The engine serves `shell.css` and `shell.js`, and pins `shell` in the app's importmap. Link the stylesheet after the app's own, since `application.css` names the layers:
+
+```erb
+<%= stylesheet_link_tag :app %>
+<%= stylesheet_link_tag "shell" %>
+<%= javascript_importmap_tags %>
+```
+
+`stylesheet_link_tag :app, "shell"` does not work: Propshaft takes `:app` to mean only the app's own stylesheets, and drops the rest of the list.
+
+A Stimulus controller of your own calls the seven functions, so your markup and Turbo Streams call `shell#showSide` and the rest:
 
 ```js
 // app/javascript/controllers/shell_controller.js
@@ -184,27 +194,33 @@ export default class extends Controller {
 }
 ```
 
-### A page built into one file
+`demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it.
+
+### A page that is not a Rails app
+
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.4.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+
+#### A page built into one file
 
 Read both files at the tag and inline them: the CSS in a `<style>` after `@layer reset, shell;`, and the JavaScript, as it is, at the top of a `<script type="module">`, where the seven functions are then in scope by name. A page opened from disk (`file://`) cannot import module files, but it runs inline module scripts.
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.3.3:shell.css
-git show v0.3.3:shell.js
+git show v0.4.0:app/assets/stylesheets/shell.css
+git show v0.4.0:app/javascript/shell.js
 ```
 
-### Any other page
+#### Any other page
 
 Serve the two files with the page, or load them from jsDelivr at a tag, with integrity hashes so that a changed file is refused:
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.3/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.4.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.3/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.3.3/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.4.0/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.4.0/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -212,7 +228,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.3.3:shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.4.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it
@@ -224,6 +240,8 @@ npm test                # every change from every layout
 npm run test:browser    # example.html in Chrome: widths, dragging, scrolling, insets, sliding, keyboard; then coverage
 bin/check               # both, as whoever lands a change runs them first
 ```
+
+The Rails tests run in `demo/`: `bundle install`, then `bin/rails test`.
 
 The browser tests open a browser, so run them on a machine kept for tests, such as a Linux VM, not on your own desktop. They use Google Chrome, or the Chrome or Chromium that `SHELL_CHROME` names, such as `SHELL_CHROME=/usr/bin/chromium`; Playwright downloads none. `npm run test:browser` fails if any part of `shell.js` ran in neither suite, so run `npm test` first: the two add up.
 

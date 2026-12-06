@@ -115,7 +115,7 @@ test( "titles and text sit one base space in from their column's edges, under a 
 
 test( "a page with no reset and no styles of its own still scrolls only in a body", async ( { page } ) => {
 	await page.route( "http://shell.test/bare.html", route => route.fulfill( { contentType: "text/html", body: `<!DOCTYPE html>
-		<link rel="stylesheet" href="shell.css">
+		<link rel="stylesheet" href="app/assets/stylesheets/shell.css">
 		<div id="shell" class="show-main"><main id="main">
 			<div class="head"></div><div class="neck"></div>
 			<div class="body">${ "<p>A line.</p>".repeat( 200 ) }</div>

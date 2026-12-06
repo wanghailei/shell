@@ -13,7 +13,7 @@ export const test = base.extend( {
 		page.shellCoverage = []
 		await page.coverage.startJSCoverage()
 		await use( page )
-		const entries = [ ...page.shellCoverage, ...await page.coverage.stopJSCoverage() ].filter( entry => entry.url === "http://shell.test/shell.js" )
+		const entries = [ ...page.shellCoverage, ...await page.coverage.stopJSCoverage() ].filter( entry => entry.url === "http://shell.test/app/javascript/shell.js" )
 		mkdirSync( COVERAGE, { recursive: true } )
 		writeFileSync( `${ COVERAGE }${ testInfo.testId }.json`, JSON.stringify( entries ) )
 	},
