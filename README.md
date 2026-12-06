@@ -271,7 +271,7 @@ class Store < ApplicationRecord
 end
 ```
 
-A virtual attribute, such as a key kept in encrypted credentials, is declared the same way, with the reader and writer the model gives it. A subclass keeps its parent's names and may add its own. Any name the model does not declare raises an `ArgumentError` before the record is asked for anything, a column or a method such as `destroy` alike, and the message names the line to add. The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
+A virtual attribute, such as a key kept in encrypted credentials, is declared the same way, with the reader and writer the model gives it. A subclass keeps its parent's names and may add its own. Any name the model does not declare raises an `ArgumentError` before the record is asked for anything, a column or a method such as `destroy` alike. A record that is not an Active Record model takes the macro with `include Shell::EditableAttributes` in its class. An app upgrading from Shell 0.5 declares, in each model, every name its pages render with the helper, or those pages raise. The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
 
 ### A page that is not a Rails app
 
@@ -312,7 +312,7 @@ git show v0.6.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary 
 
 ```sh
 mise install            # Node, pinned in mise.toml
-npm install             # Playwright, and Carbon's components and Stimulus, for the browser tests
+npm install             # Playwright, and Carbon's components and Stimulus, for the browser tests; .npmrc refuses their install scripts, which report to IBM
 npm test                # every change from every layout
 npm run test:browser    # in Chrome: widths, dragging, scrolling, insets, sliding, keyboard, Carbon's elements, the controllers; then coverage
 bin/check               # both, as whoever lands a change runs them first

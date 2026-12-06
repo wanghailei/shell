@@ -138,14 +138,16 @@ test( "a column shows in its head, neck and foot what a page in its body gives f
 	await expect( page.getByTitle( "Forward" ), "the address the stream gave is the step after" ).toBeEnabled()
 } )
 
-test( "the carbon controller says ready only once every Carbon element in it is defined", async ( { page } ) => {
-	await expect( page.locator( "#shell" ) ).toHaveAttribute( "data-carbon", "ready" )
-	await page.locator( "#main .body" ).evaluate( body => body.innerHTML = "<cds-later></cds-later>" )
-	await expect( page.locator( "#shell" ) ).toHaveAttribute( "data-carbon", "pending" )
-	await page.locator( "#main .body" ).evaluate( body => body.insertAdjacentHTML( "beforeend", "<cds-sooner></cds-sooner>" ) )
-	await page.evaluate( () => customElements.define( "cds-sooner", class extends HTMLElement {} ) )
+test( "the carbon controller says ready only once every Carbon element in it is defined, and an older scan never says it", async ( { page } ) => {
+	const shell = page.locator( "#shell" )
+	await expect( shell ).toHaveAttribute( "data-carbon", "ready" )
+	await page.locator( "#main .body" ).evaluate( body => body.innerHTML = "<cds-first></cds-first>" )
+	await expect( shell ).toHaveAttribute( "data-carbon", "pending" )
+	// a newer scan waits for both; the older, which waits for the first alone, finishes first and must not say ready
+	await page.locator( "#main .body" ).evaluate( body => body.insertAdjacentHTML( "beforeend", "<cds-second></cds-second>" ) )
+	await page.evaluate( () => customElements.define( "cds-first", class extends HTMLElement {} ) )
 	await page.waitForTimeout( 100 )
-	await expect( page.locator( "#shell" ) ).toHaveAttribute( "data-carbon", "pending" )
-	await page.evaluate( () => customElements.define( "cds-later", class extends HTMLElement {} ) )
-	await expect( page.locator( "#shell" ) ).toHaveAttribute( "data-carbon", "ready" )
+	await expect( shell ).toHaveAttribute( "data-carbon", "pending" )
+	await page.evaluate( () => customElements.define( "cds-second", class extends HTMLElement {} ) )
+	await expect( shell ).toHaveAttribute( "data-carbon", "ready" )
 } )

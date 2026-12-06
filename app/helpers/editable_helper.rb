@@ -69,7 +69,7 @@ private
 		model = record.class
 		return if model.respond_to?( :editable_attribute? ) && model.editable_attribute?( attribute )
 
-		raise ArgumentError, "#{ model.name } does not declare '#{ attribute }' editable inline: add `editable_attributes :#{ attribute }` to the model."
+		raise ArgumentError, "#{ model.name || model } does not declare '#{ attribute }' editable inline (editable_attributes in the model)."
 	end
 
 	def normalise_editable_type( raw_type )
