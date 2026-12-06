@@ -70,7 +70,7 @@ class EditableTest < ApplicationSystemTestCase
 				const field = document.getElementById( "#{ dom_id( @store, :name ) }" )
 				const style = selector => getComputedStyle( field.querySelector( selector ) )
 				const edge = selector => field.querySelector( selector ).getBoundingClientRect()
-				return { save: style( ".editable-save" ).backgroundColor, tick: style( ".editable-save" ).color, cancel: style( ".editable-cancel" ).backgroundColor,
+				return { save: style( ".editable-save" ).backgroundColor, tick: style( ".editable-save svg" ).fill, cancel: style( ".editable-cancel" ).backgroundColor,
 					input: edge( ".editable-input" ).right, saveLeft: edge( ".editable-save" ).left, saveRight: edge( ".editable-save" ).right, cancelLeft: edge( ".editable-cancel" ).left }
 			} )()
 		JS
@@ -125,6 +125,40 @@ class EditableTest < ApplicationSystemTestCase
 
 		assert field( :staff ).has_css?( ".editable-value", text: "15" )
 		assert_equal 15, @store.reload.staff
+	end
+
+	# Shell 0.7.1: Space saw one press of ✓ send two saves, the second when the field lost its focus before the answer came.
+	test "When the ✓ is pressed and the field then loses its focus before the answer, the value is sent once" do
+		open_field :staff
+		field( :staff ).find( "input.editable-input" ).fill_in with: "15"
+		count_submits
+
+		execute_script( "const field = document.getElementById( '#{ dom_id( @store, :staff ) }' ); field.querySelector( '.editable-save' ).click(); field.querySelector( '.editable-input' ).blur()" )
+
+		assert field( :staff ).has_css?( ".editable-value", text: "15" )
+		assert_equal 1, evaluate_script( "window.submits" )
+	end
+
+	test "When Enter is pressed and the field then loses its focus before the answer, the value is sent once" do
+		open_field :staff
+		field( :staff ).find( "input.editable-input" ).fill_in with: "15"
+		count_submits
+
+		execute_script( "const input = document.querySelector( '##{ dom_id( @store, :staff ) } .editable-input' ); input.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } ) ); input.blur()" )
+
+		assert field( :staff ).has_css?( ".editable-value", text: "15" )
+		assert_equal 1, evaluate_script( "window.submits" )
+	end
+
+	test "When a changed field loses its focus, the value is sent once" do
+		open_field :staff
+		field( :staff ).find( "input.editable-input" ).fill_in with: "15"
+		count_submits
+
+		find( "#side .neck" ).click
+
+		assert field( :staff ).has_css?( ".editable-value", text: "15" )
+		assert_equal 1, evaluate_script( "window.submits" )
 	end
 
 	test "When Escape is pressed, the field closes and keeps its value" do
@@ -233,5 +267,10 @@ private
 		field( attribute ).hover
 		field( attribute ).click_button "Edit"
 		assert field( attribute ).has_css?( ".editable-form", visible: true )
+	end
+
+	# Counts every form the page submits from now on, in window.submits: each save is one submit, and one request.
+	def count_submits
+		execute_script( "window.submits = 0; document.addEventListener( 'submit', () => window.submits++, true )" )
 	end
 end

@@ -41,15 +41,18 @@ export default class extends Controller {
 	}
 
 	save() {
+		if( this.submitting ) return
 		if( !this.changed ) return this.cancel()
-		// The server replaces the field; until it does, the field leaving focus must not submit it again.
-		this.submitting = true
 		this.formTarget.requestSubmit()
 	}
 
+	// Every submit, by ✓, Enter or leaving the field, passes here (submit->editable#beforeSubmit). From it until the server
+	// replaces the field, nothing submits it again: a ✓ submits the form itself, not through save, and the field losing its
+	// focus before the answer sent it twice (Space, 6 December 2026).
 	// Carbon's date picker and multi-select keep their values in their own form; the canonical fields Rails reads are
-	// written from them before every submit.
-	beforeSubmit() {
+	// written from them before every submit, and before every comparison, which calls this without an event.
+	beforeSubmit( event ) {
+		if( event?.type === "submit" ) this.submitting = true
 		this.syncMultiSelect()
 		this.syncDateValue()
 	}
