@@ -5,6 +5,8 @@
 #   <%= editable store, :notes, type: :textarea %>
 #   <%= editable store, :region, type: :select, choices: [ "East", "West" ] %>
 #
+# The model declares each name the helper renders, read only or not: editable_attributes :name, :notes, :region.
+#
 # A save submits the record's form with two more params, editable_attribute and editable_type, so the app's update stream
 # renders the field again, from the same partial the page renders it with, so it keeps its type, choices and placeholder:
 #
@@ -31,9 +33,6 @@ module EditableHelper
 
 	STRICT_TYPES_ENV = "STRICT_INLINE_EDITOR_TYPES".freeze
 
-	# The name a virtual attribute can have: a plain method name, with no operator or ? or ! in it.
-	VIRTUAL_ATTRIBUTE_NAME = /\A[a-z_][a-z0-9_]*\z/i
-
 	# record: the model; attribute: the one it edits; type: one of EDITABLE_TYPE_ALIASES' names, :text by default.
 	# Options: placeholder (shown when the value is blank), text (shown instead of the value), editable: false (read only),
 	# editing: true (opens in its edit state), url (where the form goes, the record's own path by default), choices and
@@ -42,7 +41,7 @@ module EditableHelper
 	def editable( record, attribute, type: :text, placeholder: nil, **options )
 		return unless record
 
-		refuse_unless_attribute( record, attribute )
+		refuse_unless_declared( record, attribute )
 
 		render "shell/editable",
 			record: record,
@@ -64,36 +63,13 @@ module EditableHelper
 private
 
 	# Why: the update stream names the field from the request (editable_attribute), and the helper reads the field by sending
-	# its name to the record; a name that is no attribute, such as destroy, is refused before anything is sent. A virtual
-	# attribute, such as a key kept in encrypted credentials, is no column but is the model's own to write, so it is edited.
-	def refuse_unless_attribute( record, attribute )
-		return unless record.respond_to?( :has_attribute? )
-		return if record.has_attribute?( attribute )
-		return if virtual_attribute?( record, attribute )
+	# its name to the record; only a name the model declares with editable_attributes is sent, and any other is refused before
+	# the record is asked for anything (Shell::EditableAttributes).
+	def refuse_unless_declared( record, attribute )
+		model = record.class
+		return if model.respond_to?( :editable_attribute? ) && model.editable_attribute?( attribute )
 
-		raise ArgumentError, "#{ record.model_name.human } has no attribute '#{ attribute }' to edit inline: a field edits a column, or a virtual attribute the model reads and writes itself."
-	end
-
-	# Whether the name is a virtual attribute: a plain name the model gives a reader and a writer of its own. A method that does
-	# something, such as destroy, has no writer; a name with a writer and no reader cannot be shown; and an operator, such as
-	# Comparable's <, only looks as if it had one (<=).
-	def virtual_attribute?( record, attribute )
-		return false unless defined?( ::ActiveRecord::Base ) && attribute.to_s.match?( VIRTUAL_ATTRIBUTE_NAME )
-
-		writer = "#{ attribute }="
-		return false unless record.respond_to?( attribute ) && record.respond_to?( writer )
-
-		!shared_writers( record ).include?( record.public_method( writer ).owner )
-	end
-
-	# Where the writers are kept that are not the model's own attributes: in what every Active Record shares, such as
-	# attributes=, and in each model's generated association methods, whose readers fetch related records (belongs_to,
-	# has_many and its _ids, and Active Storage's attachments) for the field to show.
-	def shared_writers( record )
-		models = record.class.ancestors.select do |ancestor|
-			ancestor.is_a?( Class ) && ancestor < ::ActiveRecord::Base
-		end
-		::ActiveRecord::Base.ancestors + models.map( &:generated_association_methods )
+		raise ArgumentError, "#{ model.name } does not declare '#{ attribute }' editable inline: add `editable_attributes :#{ attribute }` to the model."
 	end
 
 	def normalise_editable_type( raw_type )

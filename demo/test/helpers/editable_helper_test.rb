@@ -7,8 +7,10 @@ class EditableHelperTest < ActionView::TestCase
 		@store = stores( :hangzhou )
 	end
 
-	test "When the name given is a method of the record that is no attribute, the helper refuses it" do
-		[ :destroy, :delete, :save, :touch, :reload, :update, :attributes, :readonly? ].each do |name|
+	# The field's name comes back from the request, so the model names what may be edited inline (editable_attributes), and
+	# nothing else is sent to the record, a column or a method alike.
+	test "When the model does not declare a name editable inline, the helper refuses it, even a column" do
+		[ :updated_at, :id, :destroy, :delete, :save, :touch, :reload, :update, :attributes ].each do |name|
 			assert_raises( ArgumentError, "#{ name } was not refused." ) do
 				editable @store, name
 			end
@@ -16,25 +18,15 @@ class EditableHelperTest < ActionView::TestCase
 		assert Store.exists?( @store.id )
 	end
 
-	# An association's writer is the model's, but its reader asks the database for related records, which the field would then
-	# show; a writer with no reader cannot be read; an operator is no attribute.
-	test "When the name given is an association, a name with no reader, or an operator, the helper refuses it" do
-		store = store_with_associations
-
-		[ :owner, :branches, :branch_ids, :token, :< ].each do |name|
-			assert_raises( ArgumentError, "#{ name } was not refused." ) do
-				editable store, name
-			end
+	# A virtual attribute, such as a key kept in encrypted credentials, is no column; the model gives it a reader and a writer,
+	# and declares it.
+	test "When the model declares a virtual attribute editable inline, the helper edits it" do
+		store = store_declaring( :api_key ) do
+			attr_accessor :api_key
 		end
-	end
+		store.api_key = "k-1"
 
-	# A virtual attribute, such as a key kept in encrypted credentials, is no column, but the model gives it a reader and a
-	# writer of its own, so a form can set it.
-	test "When the name given is a virtual attribute the model can write, the helper edits it" do
-		@store.singleton_class.attr_accessor :api_key
-		@store.api_key = "k-1"
-
-		html = editable @store, :api_key
+		html = editable store, :api_key
 
 		assert_includes html, %(name="store[api_key]")
 		assert_includes html, "k-1"
@@ -93,16 +85,13 @@ class EditableHelperTest < ActionView::TestCase
 
 private
 
-	# The fixture store, as a model an app might have: with associations, a writer with no reader, and Comparable's operators.
-	def store_with_associations
+	# The fixture store, as a model that declares more names editable inline than Store does, and defines what the block gives.
+	def store_declaring( *names, &definitions )
 		model = Class.new( Store ) do
 			def self.name = "Store"
-
-			include Comparable
-			belongs_to :owner, class_name: "Store", optional: true
-			has_many :branches, class_name: "Store", foreign_key: :staff
-			attr_writer :token
 		end
+		model.class_eval( &definitions ) if definitions
+		model.editable_attributes( *names )
 		model.find( @store.id )
 	end
 end

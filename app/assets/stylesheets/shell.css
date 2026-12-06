@@ -1,4 +1,4 @@
-/* Shell 0.5.1 · github.com/wanghailei/shell */
+/* Shell 0.6.0 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.
@@ -304,5 +304,65 @@
 		width: 16px;
 		height: 16px;
 		fill: currentColor;
+	}
+
+	/* The one button a row may lead with, such as the + that makes a new record: Carbon's primary button colours in the
+		same 40px cell, a button or a link alike. */
+	.icon-button--primary {
+		background: var(--cds-button-primary, #0f62fe);
+		color: var(--cds-icon-on-color, #ffffff);
+	}
+
+	.icon-button--primary:hover {
+		background: var(--cds-button-primary-hover, #0050e6);
+		color: var(--cds-icon-on-color, #ffffff);
+	}
+
+	.icon-button--primary:active { background: var(--cds-button-primary-active, #002d9c); }
+
+	/* Two views of one list, such as its pictures and its rows: two icon buttons side by side, with no words, where Carbon
+		would draw a content switcher. The view showing is the pressed one, in Carbon's selected background and the primary
+		icon colour. In a row it takes two cells. */
+	.view-switch {
+		display: flex;
+		grid-column: span 2;
+	}
+
+	.view-switch > .icon-button[aria-pressed="true"] {
+		background: var(--cds-background-selected, light-dark(rgba(141, 141, 141, 0.2), rgba(141, 141, 141, 0.24)));
+		color: var(--shell-icon-hover);
+	}
+
+	/* ---- Carbon's own elements --------------------------------------------------------------
+		Inside the shell, Carbon's elements keep its behaviour and take Shell's measures (DESIGN.md says why).
+		Carbon's icon button fills its 40px cell, as .icon-button does. */
+
+	#shell cds-icon-button {
+		width: var(--base-space, 40px);
+		height: var(--base-space, 40px);
+	}
+
+	/* Carbon gives its larger sizes a minimum height, 48px at lg, which a height alone does not undo. */
+	#shell cds-icon-button::part(button) {
+		width: var(--base-space, 40px);
+		height: var(--base-space, 40px);
+		min-width: 0px;
+		min-height: 0px;
+		padding: 0px;
+	}
+
+	/* A field is the layer above the background it sits on: white on g10's grey in light, as Carbon's g10 theme draws it, even
+		where the page loads Carbon's white theme, whose fields are grey. And it has no line under it: the white on grey is
+		edge enough. Its focus and its errors keep Carbon's outlines. */
+	#shell :is(cds-text-input, cds-password-input, cds-search, cds-dropdown, cds-combo-box, cds-multi-select, cds-select, cds-textarea, cds-number-input, cds-date-picker) {
+		--cds-field: light-dark(#ffffff, #262626);
+		--cds-field-01: light-dark(#ffffff, #262626);
+		--cds-field-02: light-dark(#ffffff, #262626);
+		--cds-field-hover: light-dark(#e8e8e8, #333333);
+		--cds-field-hover-01: light-dark(#e8e8e8, #333333);
+		--cds-field-hover-02: light-dark(#e8e8e8, #333333);
+		--cds-border-strong: transparent;
+		--cds-border-strong-01: transparent;
+		--cds-search-border-bottom: none;
 	}
 }

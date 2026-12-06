@@ -19,6 +19,16 @@ class EditableTest < ApplicationSystemTestCase
 		assert_equal place.to_h, pencil.rect.to_h
 	end
 
+	# The page marks a label and its field one row, editable-row; the pointer anywhere over it shows the pencil (Hailei, 6 December 2026).
+	test "When the pointer is over a field's label, its pencil shows, and nothing moves" do
+		pencil = field( :name ).find( ".editable-edit", visible: :all )
+		place = pencil.rect
+
+		find( ".editable-row dt", exact_text: "Name" ).hover
+		assert pencil.visible?
+		assert_equal place.to_h, pencil.rect.to_h
+	end
+
 	test "When the keyboard reaches a field's pencil, the pencil shows" do
 		pencil = field( :name ).find( ".editable-edit", visible: :all )
 		pencil.execute_script( "this.focus()" )

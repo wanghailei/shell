@@ -15,6 +15,13 @@
 		align-items: start;
 	}
 
+	/* Each label and its field are one row, which the pointer shows the pencil over; the row takes both columns of the list. */
+	.demo-properties .editable-row {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+	}
+
 	.demo-properties dt {
 		line-height: var(--base-space, 40px);
 		color: var(--shell-quiet);

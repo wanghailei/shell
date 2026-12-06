@@ -8,6 +8,8 @@
 		"test:browser": "playwright test && node test/coverage.js"
 	},
 	"devDependencies": {
+		"@carbon/web-components": "2.67.0",
+		"@hotwired/stimulus": "3.2.2",
 		"@playwright/test": "1.63.0"
 	}
 }

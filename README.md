@@ -4,6 +4,8 @@ An application's frame for the web, in one CSS file and one small JavaScript mod
 
 Shell was distilled from the frame of Nexus, a Rails app. Its colours, icons and type follow IBM's [Carbon Design System](https://carbondesignsystem.com). A Rails app bundles it as a gem; any other page copies `shell.css` and `shell.js`. It needs no build step.
 
+[DESIGN.md](DESIGN.md) holds the rules every app built on Shell follows: which parts of Carbon we use as they are, which we change or leave out, and why. `skill/SKILL.md` gives them to agents as the `shell` skill.
+
 ## The markup
 
 ```html
@@ -39,6 +41,22 @@ A head, neck or foot is an icon cell, the title, then one icon cell for each ele
 ```
 
 `.icon-button` fills its 40px cell as Carbon's ghost icon button does, with a 16px icon. Its icon is Carbon's secondary icon colour at rest, and the primary one with Carbon's hover background under the pointer; Carbon's own button shows the primary colour at rest. Disabled, it takes `--cds-icon-disabled`. `.logo` holds the app's icon in Carbon's interactive colour. `.title` is bold. Use icons from [Carbon's icon library](https://carbondesignsystem.com/elements/icons/library/) (Apache 2.0), inline, each a `<svg viewBox="0 0 32 32">` with its path; Shell gives it its size and colour.
+
+`.icon-button--primary` is the one button a row may lead with, such as the + that makes a new record: the same 40px cell in Carbon's primary blue, on a `<button>` or an `<a>`. `.view-switch` holds two icon buttons side by side, such as a list's pictures and its rows, with no words; the view showing has `aria-pressed="true"`. It takes two cells of its row.
+
+```html
+<div class="head">
+	<span></span>
+	<span class="title">Stores</span>
+	<div class="view-switch">
+		<button class="icon-button" aria-pressed="true" title="Pictures"><svg viewBox="0 0 32 32">…</svg></button>
+		<button class="icon-button" aria-pressed="false" title="Rows"><svg viewBox="0 0 32 32">…</svg></button>
+	</div>
+	<a class="icon-button icon-button--primary" href="/stores/new" title="New store"><svg viewBox="0 0 32 32">…</svg></a>
+</div>
+```
+
+Inside `#shell`, Carbon's `cds-icon-button` fills its 40px cell as `.icon-button` does, and Carbon's fields (`cds-text-input`, `cds-password-input`, `cds-search`, `cds-dropdown`, `cds-combo-box`, `cds-multi-select`, `cds-select`, `cds-textarea`, `cds-number-input`, `cds-date-picker`) are white on Shell's grey in light, as in Carbon's g10 theme, with no line under them, whichever Carbon theme the page loads.
 
 ## The layouts
 
@@ -160,7 +178,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.5.1"
+gem "shell", github: "wanghailei/shell", tag: "v0.6.0"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -177,24 +195,20 @@ The engine serves `shell.css` and `shell.js`, and pins `shell` in the app's impo
 
 `stylesheet_link_tag :app, "shell"` does not work: Propshaft takes `:app` to mean only the app's own stylesheets, and drops the rest of the list.
 
-A Stimulus controller of your own calls the seven functions, so your markup and Turbo Streams call `shell#showSide` and the rest:
+Shell's Stimulus controllers are pinned by the engine under `shell/controllers`, one file each. Register them all where the app starts Stimulus, with `@hotwired/stimulus-loading` pinned, as `stimulus-rails` pins it; they replace any `shell`, `column`, `carbon` or `editable` controller of the app's own, which it deletes:
 
 ```js
-// app/javascript/controllers/shell_controller.js
-import { Controller } from "@hotwired/stimulus"
-import * as shell from "shell"
-
-export default class extends Controller {
-	connect() { shell.connect( this.element ) }
-	disconnect() { shell.disconnect( this.element ) }
-
-	toggleMenu() { shell.toggleMenu( this.element ) }
-	showSide() { shell.showSide( this.element ) }
-	hideSide() { shell.hideSide( this.element ) }
-	showMore() { shell.showMore( this.element ) }
-	hideMore() { shell.hideMore( this.element ) }
-}
+// app/javascript/application.js, or wherever the app starts Stimulus
+import { eagerLoadControllersFrom } from "@hotwired/stimulus-loading"
+eagerLoadControllersFrom( "shell/controllers", application )
 ```
+
+| Controller | On | What it does |
+|---|---|---|
+| `shell` | `#shell` | connects Shell while `#shell` is on the page; its actions `shell#toggleMenu`, `shell#showSide`, `shell#hideSide`, `shell#showMore` and `shell#hideMore` change the layout |
+| `column` | side, more | each column's own back and forward (`column#back`, `column#forward`) over the pages its body's Turbo Frame has shown, and its title, neck and foot from what each page gives for them; the markup is in the file's comments |
+| `carbon` | any element | marks the element `data-carbon="ready"` once Carbon has defined every Carbon element in it, and `"pending"` until then |
+| `editable` | an inline field | the field the `editable` helper renders: see Inline editing |
 
 `demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it.
 
@@ -216,7 +230,7 @@ Link its stylesheet with Shell's, name its layer after `shell`, and register She
 ```js
 // app/javascript/application.js, or wherever the app starts Stimulus
 import { eagerLoadControllersFrom } from "@hotwired/stimulus-loading"
-eagerLoadControllersFrom( "shell/controllers", application )   // registers "editable"
+eagerLoadControllersFrom( "shell/controllers", application )   // registers "editable" with Shell's other controllers
 ```
 
 In a view:
@@ -229,6 +243,15 @@ In a view:
 <%= editable store, :created_at, text: l( store.created_at.to_date ), editable: false %>
 ```
 
+The helper draws only the field. Where the page sets a label beside it, mark the two one row with `editable-row`, and the pencil shows while the pointer is anywhere over the row, its label as well, or the keyboard is in it:
+
+```erb
+<div class="editable-row">
+	<dt>Name</dt>
+	<dd><%= editable store, :name %></dd>
+</div>
+```
+
 The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relation_lookup` (a text field, as in bos), and, with Carbon's web components loaded, `:date_selector` and `:multi_select`. A save submits the record's form to its own path, or to `url:`, with two more params, `editable_attribute` and `editable_type`. The update renders the field again, read, or still open with its error under it when the record has one for that attribute, and says what happened in `side_foot_notice`. Render each field from one partial, for the page and the update alike, so a field rendered again keeps its type, choices and placeholder:
 
 ```erb
@@ -239,11 +262,20 @@ The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relat
 <%= turbo_stream.update "side_foot_notice", @store.errors.any? ? @store.errors.full_messages.to_sentence : "Saved." %>
 ```
 
-The field's name comes back from the request, so the helper edits only a name the record can rightly be asked for: one of its attributes, or a virtual attribute the model reads and writes itself, such as a key kept in encrypted credentials. Any other name raises an `ArgumentError` before the record is asked for anything: a method that does something, such as `destroy`; an association, such as `owner` or `order_ids`, whose reader would fetch related records for the field to show; and a name with no reader. The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
+The field's name comes back from the request, so each model names the attributes the helper may render, editable or read only; every Active Record model has `editable_attributes`, from the engine, with nothing to include:
+
+```ruby
+# app/models/store.rb
+class Store < ApplicationRecord
+	editable_attributes :name, :notes, :region, :staff, :created_at
+end
+```
+
+A virtual attribute, such as a key kept in encrypted credentials, is declared the same way, with the reader and writer the model gives it. A subclass keeps its parent's names and may add its own. Any name the model does not declare raises an `ArgumentError` before the record is asked for anything, a column or a method such as `destroy` alike, and the message names the line to add. The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
 
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.5.1`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.6.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -251,8 +283,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.5.1:app/assets/stylesheets/shell.css
-git show v0.5.1:app/javascript/shell.js
+git show v0.6.0:app/assets/stylesheets/shell.css
+git show v0.6.0:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -261,11 +293,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.1/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.6.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.1/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.1/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.6.0/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.6.0/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -273,16 +305,16 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.5.1:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.6.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it
 
 ```sh
 mise install            # Node, pinned in mise.toml
-npm install             # Playwright, for the browser tests
+npm install             # Playwright, and Carbon's components and Stimulus, for the browser tests
 npm test                # every change from every layout
-npm run test:browser    # example.html in Chrome: widths, dragging, scrolling, insets, sliding, keyboard; then coverage
+npm run test:browser    # in Chrome: widths, dragging, scrolling, insets, sliding, keyboard, Carbon's elements, the controllers; then coverage
 bin/check               # both, as whoever lands a change runs them first
 ```
 

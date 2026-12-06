@@ -15,5 +15,12 @@ module Shell
 			application.config.importmap.paths << root.join( "config/importmap.rb" )
 			application.config.importmap.cache_sweepers << root.join( "app/javascript" )
 		end
+
+		# Every model may then name what is edited inline (editable_attributes), with nothing to include.
+		initializer "shell.editable_attributes" do
+			ActiveSupport.on_load( :active_record ) do
+				include Shell::EditableAttributes
+			end
+		end
 	end
 end

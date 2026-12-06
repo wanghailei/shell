@@ -1,4 +1,4 @@
-/* Shell 0.5.1 · github.com/wanghailei/shell */
+/* Shell 0.6.0 · github.com/wanghailei/shell */
 
 /* Inline editing: the field EditableHelper#editable renders, and the "editable" controller switches. Everything is in
 	@layer editable, which the page names after shell, so that these rules win over Shell's own:
@@ -54,6 +54,13 @@
 
 	.editable:hover .editable-edit,
 	.editable-edit:focus-visible {
+		opacity: 1;
+	}
+
+	/* The helper draws only the field; a page that sets a label beside it marks the two one row, editable-row, and the pencil
+		shows while the pointer is anywhere over that row, its label as well, or the keyboard is in it (Hailei, 6 December 2026). */
+	.editable-row:hover .editable-edit,
+	.editable-row:focus-within .editable-edit {
 		opacity: 1;
 	}
 

@@ -26,9 +26,12 @@ class ShellEngineTest < ActionDispatch::IntegrationTest
 		get root_path
 
 		imports = JSON.parse( css_select( "script[type=importmap]" ).first.text ).fetch( "imports" )
-		assert imports[ "shell/controllers/editable_controller" ], "The importmap pins no shell/controllers/editable_controller."
-		get imports[ "shell/controllers/editable_controller" ]
-		assert_response :success
-		assert_includes response.body, "export default class"
+		[ "shell", "column", "carbon", "editable" ].each do |name|
+			pin = "shell/controllers/#{ name }_controller"
+			assert imports[ pin ], "The importmap pins no #{ pin }."
+			get imports[ pin ]
+			assert_response :success
+			assert_includes response.body, "export default class"
+		end
 	end
 end

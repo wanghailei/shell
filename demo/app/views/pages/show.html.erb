@@ -18,16 +18,26 @@
 		<div class="neck"><span></span><span class="title">Inline editing</span><span></span></div>
 		<div class="body">
 			<dl class="demo-properties">
-				<dt>Name</dt>
-				<dd><%= render "stores/field", store: @store, attribute: :name %></dd>
-				<dt>Notes</dt>
-				<dd><%= render "stores/field", store: @store, attribute: :notes %></dd>
-				<dt>Region</dt>
-				<dd><%= render "stores/field", store: @store, attribute: :region %></dd>
-				<dt>Staff</dt>
-				<dd><%= render "stores/field", store: @store, attribute: :staff %></dd>
-				<dt>Opened</dt>
-				<dd><%= editable @store, :created_at, text: l( @store.created_at.to_date ), editable: false %></dd>
+				<div class="editable-row">
+					<dt>Name</dt>
+					<dd><%= render "stores/field", store: @store, attribute: :name %></dd>
+				</div>
+				<div class="editable-row">
+					<dt>Notes</dt>
+					<dd><%= render "stores/field", store: @store, attribute: :notes %></dd>
+				</div>
+				<div class="editable-row">
+					<dt>Region</dt>
+					<dd><%= render "stores/field", store: @store, attribute: :region %></dd>
+				</div>
+				<div class="editable-row">
+					<dt>Staff</dt>
+					<dd><%= render "stores/field", store: @store, attribute: :staff %></dd>
+				</div>
+				<div class="editable-row">
+					<dt>Opened</dt>
+					<dd><%= editable @store, :created_at, text: l( @store.created_at.to_date ), editable: false %></dd>
+				</div>
 			</dl>
 		</div>
 		<div class="foot"><span></span><span class="title" id="side_foot_notice"></span><span></span></div>
