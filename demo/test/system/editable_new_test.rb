@@ -47,6 +47,28 @@ class EditableNewTest < ApplicationSystemTestCase
 		field_in( :name ).send_keys :enter
 
 		assert find( "#main_stores" ).has_link?( "Suzhou Store" )
+
+		type_in :name, "Wuxi Store"
+		type_in :region, "North"
+		field_in( :region ).send_keys :enter
+
+		assert find( "#main_stores" ).has_link?( "Wuxi Store" )
+	end
+
+	test "When ✓ is pressed twice, or Enter then ✓, before the answer, the store is added once" do
+		count_submits
+		[ [ "Ningbo Store", "save.click(); save.click()" ], [ "Wenzhou Store", "name.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } ) ); save.click()" ] ].each do |store, presses|
+			type_in :name, store
+			execute_script( "window.submits = 0" )
+			stores = Store.count
+
+			execute_script( "const name = document.querySelector( \"#new_store [name='store[name]']\" ); const save = document.querySelector( '#new_store .editable-save' ); #{ presses }" )
+
+			assert find( "#main_stores" ).has_link?( store )
+			assert row.has_no_button?( "Save" )
+			assert_equal 1, evaluate_script( "window.submits" ), "#{ store } was sent more than once."
+			assert_equal stores + 1, Store.count
+		end
 	end
 
 	test "When the server refuses the new store, the row keeps what was typed and says why under it" do
@@ -58,6 +80,37 @@ class EditableNewTest < ApplicationSystemTestCase
 		assert_equal "Ningbo Store", field_in( :name ).value
 		assert_equal "Mars", field_in( :region ).value
 		assert_not Store.exists?( name: "Ningbo Store" )
+	end
+
+	test "When a refused row is corrected, the store is added, main counts it, and the row is empty again" do
+		type_in :name, "Ningbo Store"
+		type_in :region, "Mars"
+		row.click_button "Save"
+		assert row.has_css?( ".editable-error" )
+
+		assert row.has_button?( "Save" )
+		type_in :region, "East"
+		row.click_button "Save"
+
+		assert find( "#main_stores" ).has_link?( "Ningbo Store" )
+		assert find( "#main_count" ).has_text?( "3 stores" )
+		assert_equal [ "", "" ], [ field_in( :name ).value, field_in( :region ).value ]
+		assert row.has_no_css?( ".editable-error" )
+	end
+
+	test "When a refused row is emptied by × or Escape, the reason goes with what was typed" do
+		[ -> { row.click_button "Cancel" }, -> { field_in( :name ).send_keys :escape } ].each do |empty|
+			type_in :name, "Ningbo Store"
+			type_in :region, "Mars"
+			row.click_button "Save"
+			assert row.has_css?( ".editable-error", text: "Region is not included in the list" )
+
+			empty.call
+
+			assert_equal [ "", "" ], [ field_in( :name ).value, field_in( :region ).value ]
+			assert row.has_no_css?( ".editable-error" )
+			assert row.has_no_button?( "Save" )
+		end
 	end
 
 	test "When × or Escape is pressed, the new row is emptied" do

@@ -15,6 +15,8 @@ export default class extends Controller {
 		this.leaveWhenAnotherOpens = this.leaveWhenAnotherOpens.bind( this )
 		window.addEventListener( "editable:open", this.leaveWhenAnotherOpens )
 		if( this.editingValue ) this.open()
+		// A new row drawn again with what was typed, as when the server refused it, shows ✓ at once.
+		if( this.creatingValue ) this.compare()
 	}
 
 	disconnect() {

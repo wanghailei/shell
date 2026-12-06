@@ -11,4 +11,23 @@ class StoresControllerTest < ActionDispatch::IntegrationTest
 		end
 		assert Store.exists?( store.id )
 	end
+
+	# Shell 0.9.0: main's new row.
+	test "When the new row's store is refused, the answer is 422, and the row drawn again says why" do
+		post stores_path( format: :turbo_stream ), params: { store: { name: "Ningbo Store", region: "Mars" } }
+
+		assert_response :unprocessable_entity
+		assert_includes response.body, %(<turbo-stream action="replace" target="new_store">)
+		assert_includes response.body, "Region is not included in the list"
+		assert_not Store.exists?( name: "Ningbo Store" )
+	end
+
+	test "When the new row's store is added, it is the only store made, from the attributes the row may send" do
+		assert_difference -> { Store.count }, 1 do
+			post stores_path( format: :turbo_stream ), params: { store: { name: "Ningbo Store", region: "East", staff: 99 } }
+		end
+
+		assert_response :success
+		assert_nil Store.find_by!( name: "Ningbo Store" ).staff
+	end
 end
