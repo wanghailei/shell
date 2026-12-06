@@ -77,6 +77,39 @@ class EditableFileTest < ApplicationSystemTestCase
 		assert field( :drawing ).has_css?( ".editable-value", text: "dropped.pdf" )
 	end
 
+	# A drop of several files sent them all under the field's one name, and Rails kept the last, while the place named the first.
+	test "When several files are dropped on the field, the first is the file chosen, shown and saved" do
+		open_field :drawing
+
+		execute_script( <<~JS )
+			const files = new DataTransfer()
+			files.items.add( new File( [ "%PDF-1.4" ], "first.pdf", { type: "application/pdf" } ) )
+			files.items.add( new File( [ "%PDF-1.4" ], "second.pdf", { type: "application/pdf" } ) )
+			document.querySelector( "##{ dom_id( @store, :drawing ) } .editable-drop" ).dispatchEvent( new DragEvent( "drop", { dataTransfer: files, bubbles: true, cancelable: true } ) )
+		JS
+
+		assert field( :drawing ).has_css?( ".editable-drop", text: "first.pdf" )
+		field( :drawing ).click_button "Save"
+		assert field( :drawing ).has_css?( ".editable-value", text: "first.pdf" )
+		assert_equal "first.pdf", @store.reload.drawing.filename.to_s
+	end
+
+	test "When the server refuses a file in place of a saved one, the saved one stays, and × shows it" do
+		@store.drawing.attach( io: file_fixture( "plan.pdf" ).open, filename: "plan.pdf", content_type: "application/pdf" )
+		visit root_path
+		open_field :drawing
+		choose_file "notes.txt"
+		field( :drawing ).click_button "Save"
+
+		assert field( :drawing ).has_css?( ".editable-error", text: "can only be a PDF, PNG or JPG" )
+		assert_equal "plan.pdf", @store.reload.drawing.filename.to_s
+		field( :drawing ).click_button "Cancel"
+		assert field( :drawing ).has_css?( ".editable-value", text: "plan.pdf" )
+		open_field :drawing
+		assert field( :drawing ).has_css?( ".editable-drop", text: "Drop a file here, or choose one" )
+		assert field( :drawing ).has_no_button?( "Save" )
+	end
+
 	test "When × is pressed after a file is chosen, the field closes, and opens again asking afresh" do
 		open_field :drawing
 		choose_file "plan.pdf"

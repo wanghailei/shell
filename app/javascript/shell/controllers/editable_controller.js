@@ -148,12 +148,17 @@ export default class extends Controller {
 		event.currentTarget.classList.remove( "editable-drop--over" )
 	}
 
+	// Only the first of several files dropped is chosen: given them all, the form sent each under the field's one name, and
+	// Rails kept the last, while the place named the first (audit of Shell 0.8.0).
 	dropFile( event ) {
 		event.preventDefault()
 		this.leaveFile( event )
-		if( !event.dataTransfer?.files.length ) return
+		const file = event.dataTransfer?.files[ 0 ]
+		if( !file ) return
 
-		this.inputTarget.files = event.dataTransfer.files
+		const chosen = new DataTransfer()
+		chosen.items.add( file )
+		this.inputTarget.files = chosen.files
 		this.inputTarget.dispatchEvent( new Event( "change", { bubbles: true } ) )
 	}
 
