@@ -23,7 +23,7 @@
 			<div class="editable-field">
 				<% case type %>
 				<% when :textarea %>
-					<%= form.text_area attribute, class: "editable-input", rows: 3, data: field_data %>
+					<%= form.text_area attribute, class: "editable-input", rows: 3, placeholder: placeholder, data: field_data %>
 				<% when :select %>
 					<%= select_tag param_name, options_for_select( choices, selected_value ), class: "editable-input", data: field_data %>
 				<% when :multi_select %>
@@ -50,9 +50,9 @@
 						<span class="editable-picked" data-editable-target="picked" data-asking="<%= asking %>"><%= asking %></span>
 					</label>
 				<% when :numeric %>
-					<%= form.number_field attribute, class: "editable-input", step: numeric_options.fetch( :step, "any" ), min: numeric_options[ :min ], max: numeric_options[ :max ], data: field_data %>
+					<%= form.number_field attribute, class: "editable-input", step: numeric_options.fetch( :step, "any" ), min: numeric_options[ :min ], max: numeric_options[ :max ], placeholder: placeholder, data: field_data %>
 				<% else %>
-					<%= form.text_field attribute, class: "editable-input", data: field_data %>
+					<%= form.text_field attribute, class: "editable-input", placeholder: placeholder, data: field_data %>
 				<% end %>
 			</div>
 			<button type="submit" class="icon-button icon-button--primary editable-save" data-editable-target="save" data-action="mousedown->editable#holdFocus" title="Save" aria-label="Save" hidden>

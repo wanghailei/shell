@@ -137,11 +137,13 @@
 	}
 
 	/* The ✓ is the primary button, solid blue with a white tick, and × a plain icon button, both touching the field (Hailei's
-		design, 6 December 2026). The ✓ keeps its cell until the value changes, unseen, so the field does not narrow when it
-		shows. */
+		design, 6 December 2026). Until the value changes the ✓ takes no cell, so the field runs to the ×, and narrows for it
+		when it shows: .icon-button's display would otherwise keep it on the line though hidden.
+		Considered and dropped (Shell 0.7, until 0.8.0): the ✓ kept its cell, unseen, so the field never narrowed; the empty cell
+		read as a gap between the field and × (Space, 6 December 2026).
+			.editable-save[hidden] { display: grid; visibility: hidden; } */
 	.editable-save[hidden] {
-		display: grid;
-		visibility: hidden;
+		display: none;
 	}
 
 	.editable-error {

@@ -83,6 +83,15 @@ class EditableHelperTest < ActionView::TestCase
 		assert_includes html, %(<cds-multi-select-item value="W" selected>West</cds-multi-select-item>)
 	end
 
+	# Shell 0.8.0: the placeholder showed only while the field was read, and an emptied field asked for nothing (Space).
+	test "When a placeholder is given, a text, textarea or numeric field shows it while empty" do
+		[ [ :name, :text, "input" ], [ :notes, :textarea, "textarea" ], [ :staff, :numeric, "input" ] ].each do |attribute, type, tag|
+			html = editable @store, attribute, type: type, placeholder: "Not given"
+
+			assert_match %r{<#{ tag }[^>]+placeholder="Not given"}, html, "#{ type } has no placeholder."
+		end
+	end
+
 	# Shell 0.8.0: a file, as an attachment is.
 	test "When a field is a file, its form sends files, and its field takes the kinds it accepts" do
 		html = editable @store, :drawing, type: :file, accept: ".pdf,.png"

@@ -81,6 +81,28 @@ class EditableTest < ApplicationSystemTestCase
 		assert_equal look[ "saveRight" ], look[ "cancelLeft" ]
 	end
 
+	# Shell 0.8.0: the ✓'s cell, kept unseen while the value was unchanged, read as a gap between the field and × (Space,
+	# 6 December 2026).
+	test "When a field opens unchanged, it runs to the ×, and narrows for ✓ once the value changes" do
+		open_field :name
+		find( "#main .head .title" ).hover
+		edges = <<~JS
+			( () => {
+				const field = document.getElementById( "#{ dom_id( @store, :name ) }" )
+				const edge = selector => field.querySelector( selector ).getBoundingClientRect()
+				return { input: edge( ".editable-input" ).right, cancel: edge( ".editable-cancel" ).left }
+			} )()
+		JS
+
+		unchanged = evaluate_script( edges )
+		assert_equal unchanged[ "input" ], unchanged[ "cancel" ]
+
+		field( :name ).find( "input.editable-input" ).send_keys " West"
+		assert field( :name ).has_button?( "Save" )
+		changed = evaluate_script( edges )
+		assert_equal unchanged[ "input" ] - 40, changed[ "input" ]
+	end
+
 	test "When the pencil opens a field, what is typed goes at the end of its value" do
 		open_field :name
 		field( :name ).find( "input.editable-input" ).send_keys " West"

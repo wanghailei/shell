@@ -36,7 +36,7 @@ module EditableHelper
 	STRICT_TYPES_ENV = "STRICT_INLINE_EDITOR_TYPES".freeze
 
 	# record: the model; attribute: the one it edits; type: one of EDITABLE_TYPE_ALIASES' names, :text by default.
-	# Options: placeholder (shown when the value is blank), text (shown instead of the value), editable: false (read only),
+	# Options: placeholder (shown when the value is blank, read, and in an empty text, textarea or numeric field), text (shown instead of the value), editable: false (read only),
 	# editing: true (opens in its edit state), url (where the form goes, the record's own path by default), choices and
 	# selected_value (select), choices, selected_values and placeholder_when_blank (multi_select), param_name (the form
 	# param, record[attribute] by default), step, min and max (numeric), and accept (file: the kinds the field asks for, such as
@@ -53,6 +53,7 @@ module EditableHelper
 			editable: options.fetch( :editable, true ) != false,
 			editing: options.fetch( :editing, false ) || record.errors[ attribute ].any?,
 			text: editable_display_text( record, attribute, text: options[ :text ], placeholder: placeholder ),
+			placeholder: placeholder,
 			choices: Array( options[ :choices ] ),
 			selected_value: options.fetch( :selected_value ) { record.public_send( attribute ) },
 			selected_values: options.fetch( :selected_values ) { record.public_send( attribute ) },

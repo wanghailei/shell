@@ -24,6 +24,9 @@ class EditableFileTest < ApplicationSystemTestCase
 
 	test "When a file is chosen, the place, ✓ and × touch, and ✓ is the primary button" do
 		open_field :drawing
+		find( "#main .head .title" ).hover
+		before = evaluate_script( "document.querySelector( '##{ dom_id( @store, :drawing ) } .editable-drop' ).getBoundingClientRect().right" )
+		assert_equal evaluate_script( "document.querySelector( '##{ dom_id( @store, :drawing ) } .editable-cancel' ).getBoundingClientRect().left" ), before
 		choose_file "plan.pdf"
 		assert field( :drawing ).has_button?( "Save" )
 		find( "#main .head .title" ).hover
