@@ -31,6 +31,9 @@ module EditableHelper
 
 	STRICT_TYPES_ENV = "STRICT_INLINE_EDITOR_TYPES".freeze
 
+	# The name a virtual attribute can have: a plain method name, with no operator or ? or ! in it.
+	VIRTUAL_ATTRIBUTE_NAME = /\A[a-z_][a-z0-9_]*\z/i
+
 	# record: the model; attribute: the one it edits; type: one of EDITABLE_TYPE_ALIASES' names, :text by default.
 	# Options: placeholder (shown when the value is blank), text (shown instead of the value), editable: false (read only),
 	# editing: true (opens in its edit state), url (where the form goes, the record's own path by default), choices and
@@ -66,19 +69,31 @@ private
 	def refuse_unless_attribute( record, attribute )
 		return unless record.respond_to?( :has_attribute? )
 		return if record.has_attribute?( attribute )
-		return if own_writer?( record, attribute )
+		return if virtual_attribute?( record, attribute )
 
-		raise ArgumentError, "#{ record.model_name.human } has no attribute '#{ attribute }', and no writer of its own for it, to edit inline."
+		raise ArgumentError, "#{ record.model_name.human } has no attribute '#{ attribute }' to edit inline: a field edits a column, or a virtual attribute the model reads and writes itself."
 	end
 
-	# Whether the model writes this name itself: its writer is defined by the model or a module of its own, not by what every
-	# Active Record shares, which writes attributes= and the like. A method that does something, such as destroy, has no writer.
-	def own_writer?( record, attribute )
-		writer = "#{ attribute }="
-		return false unless record.respond_to?( writer )
+	# Whether the name is a virtual attribute: a plain name the model gives a reader and a writer of its own. A method that does
+	# something, such as destroy, has no writer; a name with a writer and no reader cannot be shown; and an operator, such as
+	# Comparable's <, only looks as if it had one (<=).
+	def virtual_attribute?( record, attribute )
+		return false unless defined?( ::ActiveRecord::Base ) && attribute.to_s.match?( VIRTUAL_ATTRIBUTE_NAME )
 
-		shared = defined?( ::ActiveRecord::Base ) ? ::ActiveRecord::Base.ancestors : Object.ancestors
-		!shared.include?( record.public_method( writer ).owner )
+		writer = "#{ attribute }="
+		return false unless record.respond_to?( attribute ) && record.respond_to?( writer )
+
+		!shared_writers( record ).include?( record.public_method( writer ).owner )
+	end
+
+	# Where the writers are kept that are not the model's own attributes: in what every Active Record shares, such as
+	# attributes=, and in each model's generated association methods, whose readers fetch related records (belongs_to,
+	# has_many and its _ids, and Active Storage's attachments) for the field to show.
+	def shared_writers( record )
+		models = record.class.ancestors.select do |ancestor|
+			ancestor.is_a?( Class ) && ancestor < ::ActiveRecord::Base
+		end
+		::ActiveRecord::Base.ancestors + models.map( &:generated_association_methods )
 	end
 
 	def normalise_editable_type( raw_type )

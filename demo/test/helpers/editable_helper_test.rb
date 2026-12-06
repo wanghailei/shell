@@ -16,6 +16,18 @@ class EditableHelperTest < ActionView::TestCase
 		assert Store.exists?( @store.id )
 	end
 
+	# An association's writer is the model's, but its reader asks the database for related records, which the field would then
+	# show; a writer with no reader cannot be read; an operator is no attribute.
+	test "When the name given is an association, a name with no reader, or an operator, the helper refuses it" do
+		store = store_with_associations
+
+		[ :owner, :branches, :branch_ids, :token, :< ].each do |name|
+			assert_raises( ArgumentError, "#{ name } was not refused." ) do
+				editable store, name
+			end
+		end
+	end
+
 	# A virtual attribute, such as a key kept in encrypted credentials, is no column, but the model gives it a reader and a
 	# writer of its own, so a form can set it.
 	test "When the name given is a virtual attribute the model can write, the helper edits it" do
@@ -77,5 +89,20 @@ class EditableHelperTest < ActionView::TestCase
 		assert_includes html, %(data-param-name="store[regions][]")
 		assert_includes html, %(data-param-mode="array")
 		assert_includes html, %(<cds-multi-select-item value="W" selected>West</cds-multi-select-item>)
+	end
+
+private
+
+	# The fixture store, as a model an app might have: with associations, a writer with no reader, and Comparable's operators.
+	def store_with_associations
+		model = Class.new( Store ) do
+			def self.name = "Store"
+
+			include Comparable
+			belongs_to :owner, class_name: "Store", optional: true
+			has_many :branches, class_name: "Store", foreign_key: :staff
+			attr_writer :token
+		end
+		model.find( @store.id )
 	end
 end

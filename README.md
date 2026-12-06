@@ -239,7 +239,7 @@ The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relat
 <%= turbo_stream.update "side_foot_notice", @store.errors.any? ? @store.errors.full_messages.to_sentence : "Saved." %>
 ```
 
-The field's name comes back from the request, so the helper edits only a name the record can rightly be asked for: one of its attributes, or a virtual attribute the model writes itself, such as a key kept in encrypted credentials. Any other name, such as `destroy`, raises an `ArgumentError` before the record is asked for anything. The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
+The field's name comes back from the request, so the helper edits only a name the record can rightly be asked for: one of its attributes, or a virtual attribute the model reads and writes itself, such as a key kept in encrypted credentials. Any other name raises an `ArgumentError` before the record is asked for anything: a method that does something, such as `destroy`; an association, such as `owner` or `order_ids`, whose reader would fetch related records for the field to show; and a name with no reader. The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
 
 ### A page that is not a Rails app
 
