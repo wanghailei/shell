@@ -27,6 +27,13 @@ class EditableTest < ApplicationSystemTestCase
 		assert field( :name ).has_no_button?( "Save" )
 	end
 
+	test "When the pencil opens a field, what is typed goes at the end of its value" do
+		open_field :name
+		field( :name ).find( "input.editable-input" ).send_keys " West"
+
+		assert_equal "Hangzhou Store West", field( :name ).find( "input.editable-input" ).value
+	end
+
 	test "When the value changes, the ✓ shows on the field's line, beside the ×" do
 		open_field :name
 		field( :name ).find( "input.editable-input" ).fill_in with: "Hangzhou West Lake Store"
@@ -109,6 +116,14 @@ class EditableTest < ApplicationSystemTestCase
 
 		assert field( :notes ).has_css?( ".editable-value", text: "Closes at nine." )
 		assert_equal "Opens at nine.\nCloses at nine.", @store.reload.notes
+	end
+
+	test "When a save renders a field again, it keeps the placeholder the page gave it" do
+		open_field :notes
+		field( :notes ).find( "textarea" ).fill_in with: ""
+		field( :notes ).find( "textarea" ).send_keys [ :control, :enter ]
+
+		assert field( :notes ).has_css?( ".editable-value", text: "No notes" )
 	end
 
 	test "When a choice is picked from a list, it is saved" do

@@ -1,5 +1,5 @@
 <%= turbo_stream.replace dom_id( @store, params[ :editable_attribute ] ) do %>
-	<%= editable @store, params[ :editable_attribute ], type: params[ :editable_type ], choices: Store::REGIONS %>
+	<%= render "stores/field", store: @store, attribute: params[ :editable_attribute ] %>
 <% end %>
 <%= turbo_stream.update "side_foot_notice" do %>
 	<% if @store.errors.any? %>

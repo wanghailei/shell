@@ -229,17 +229,17 @@ In a view:
 <%= editable store, :created_at, text: l( store.created_at.to_date ), editable: false %>
 ```
 
-The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relation_lookup`, and, with Carbon's web components loaded, `:date_selector` and `:multi_select`. A save submits the record's form to its own path, or to `url:`, with two more params, `editable_attribute` and `editable_type`. The update renders the field again, read, or still open with its error under it when the record has one for that attribute, and says what happened in `side_foot_notice`:
+The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relation_lookup`, and, with Carbon's web components loaded, `:date_selector` and `:multi_select`. A save submits the record's form to its own path, or to `url:`, with two more params, `editable_attribute` and `editable_type`. The update renders the field again, read, or still open with its error under it when the record has one for that attribute, and says what happened in `side_foot_notice`. Render each field from one partial, for the page and the update alike, so a field rendered again keeps its type, choices and placeholder:
 
 ```erb
-<%# app/views/stores/update.turbo_stream.erb %>
+<%# app/views/stores/update.turbo_stream.erb; stores/_field renders `editable` with that attribute's options %>
 <%= turbo_stream.replace dom_id( @store, params[ :editable_attribute ] ) do %>
-	<%= editable @store, params[ :editable_attribute ], type: params[ :editable_type ], choices: Store::REGIONS %>
+	<%= render "stores/field", store: @store, attribute: params[ :editable_attribute ] %>
 <% end %>
 <%= turbo_stream.update "side_foot_notice", @store.errors.any? ? @store.errors.full_messages.to_sentence : "Saved." %>
 ```
 
-The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController` and its `update.turbo_stream.erb` are the whole of it.
+The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
 
 ### A page that is not a Rails app
 

@@ -19,13 +19,13 @@
 		<div class="body">
 			<dl class="demo-properties">
 				<dt>Name</dt>
-				<dd><%= editable @store, :name %></dd>
+				<dd><%= render "stores/field", store: @store, attribute: :name %></dd>
 				<dt>Notes</dt>
-				<dd><%= editable @store, :notes, type: :textarea, placeholder: "No notes" %></dd>
+				<dd><%= render "stores/field", store: @store, attribute: :notes %></dd>
 				<dt>Region</dt>
-				<dd><%= editable @store, :region, type: :select, choices: Store::REGIONS %></dd>
+				<dd><%= render "stores/field", store: @store, attribute: :region %></dd>
 				<dt>Staff</dt>
-				<dd><%= editable @store, :staff, type: :numeric, step: 1, min: 0 %></dd>
+				<dd><%= render "stores/field", store: @store, attribute: :staff %></dd>
 				<dt>Opened</dt>
 				<dd><%= editable @store, :created_at, text: l( @store.created_at.to_date ), editable: false %></dd>
 			</dl>

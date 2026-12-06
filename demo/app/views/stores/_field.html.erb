@@ -1,0 +1,12 @@
+<%# One field of a store, edited inline: the page and the update stream both render it here, so it keeps its type, its
+	choices and its placeholder when a save renders it again. %>
+<% case attribute.to_sym %>
+<% when :notes %>
+	<%= editable store, :notes, type: :textarea, placeholder: "No notes" %>
+<% when :region %>
+	<%= editable store, :region, type: :select, choices: Store::REGIONS %>
+<% when :staff %>
+	<%= editable store, :staff, type: :numeric, step: 1, min: 0 %>
+<% else %>
+	<%= editable store, attribute %>
+<% end %>

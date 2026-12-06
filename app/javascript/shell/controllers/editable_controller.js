@@ -103,9 +103,13 @@ export default class extends Controller {
 		return new URLSearchParams( new FormData( this.formTarget ) ).toString()
 	}
 
+	// Focuses the field with the caret after its value, where a correction is typed. A number field has no caret to place.
 	focusInput() {
 		requestAnimationFrame( () => {
-			if( this.hasInputTarget ) this.inputTarget.focus()
+			if( !this.hasInputTarget ) return
+			this.inputTarget.focus()
+			const end = this.inputTarget.value.length
+			if( this.inputTarget.type !== "number" && this.inputTarget.setSelectionRange ) this.inputTarget.setSelectionRange( end, end )
 		} )
 	}
 
