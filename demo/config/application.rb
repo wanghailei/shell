@@ -14,8 +14,13 @@ module Demo
 	class Application < Rails::Application
 		config.load_defaults 8.1
 		config.eager_load = ENV[ "CI" ].present?
-		config.secret_key_base = "demo"   # the demo keeps no secrets and signs nothing that matters
-		config.hosts.clear
+
+		# The demo runs only on a developer's machine or a test VM, where it keeps no secrets and answers any host name.
+		# An app copying from it keeps its own credentials and hosts.
+		if Rails.env.local?
+			config.secret_key_base = "demo"
+			config.hosts.clear
+		end
 		config.logger = ActiveSupport::Logger.new( $stdout ) if Rails.env.development?
 	end
 end

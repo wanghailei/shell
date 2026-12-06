@@ -9,7 +9,7 @@ class ShellEngineTest < ActionDispatch::IntegrationTest
 		assert stylesheet, "The page links no shell.css."
 		get stylesheet
 		assert_response :success
-		assert_includes response.body, "@layer shell"
+		assert_includes response.body, "Shell #{ Shell::VERSION } "
 	end
 
 	test "When an app bundles Shell, its importmap pins shell and Rails serves it" do
@@ -19,6 +19,6 @@ class ShellEngineTest < ActionDispatch::IntegrationTest
 		assert imports[ "shell" ], "The importmap pins no shell."
 		get imports[ "shell" ]
 		assert_response :success
-		assert_includes response.body, "export function showSide"
+		assert_includes response.body, "Shell #{ Shell::VERSION } "
 	end
 end

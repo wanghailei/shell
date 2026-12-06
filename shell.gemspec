@@ -6,7 +6,7 @@ require_relative "lib/shell/version"
 Gem::Specification.new do |specification|
 	specification.name = "shell"
 	specification.version = Shell::VERSION
-	specification.summary = "An application's frame for Rails: four columns, Carbon's look, and the Stimulus controllers and helpers that go with it."
+	specification.summary = "An application's frame for Rails: four columns that slide, fold and widen, in Carbon's look."
 	specification.authors = [ "WHL" ]
 	specification.license = "MIT"
 	specification.homepage = "https://github.com/wanghailei/shell"

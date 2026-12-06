@@ -165,6 +165,8 @@ gem "shell", github: "wanghailei/shell", tag: "v0.4.0"
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails: no Node, no build step, no CDN.
 
+An app that copied an earlier Shell deletes its copies first: `app/assets/stylesheets/shell.*.css`, `vendor/javascript/shell.*.js`, and the `shell` pin in its `config/importmap.rb`. Otherwise `stylesheet_link_tag :app` still links the old stylesheet, and the app's own pin wins over the engine's, so the page runs the old JavaScript.
+
 The engine serves `shell.css` and `shell.js`, and pins `shell` in the app's importmap. Link the stylesheet after the app's own, since `application.css` names the layers:
 
 ```erb
