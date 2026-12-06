@@ -5,3 +5,4 @@ coverage/
 demo/log/
 demo/tmp/
 demo/db/*.sqlite3*
+demo/storage/

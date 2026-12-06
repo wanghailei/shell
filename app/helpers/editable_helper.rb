@@ -4,6 +4,7 @@
 #   <%= editable store, :name %>
 #   <%= editable store, :notes, type: :textarea %>
 #   <%= editable store, :region, type: :select, choices: [ "East", "West" ] %>
+#   <%= editable store, :drawing, type: :file, accept: ".pdf,.png" %>
 #
 # The model declares each name the helper renders, read only or not: editable_attributes :name, :notes, :region.
 #
@@ -28,6 +29,7 @@ module EditableHelper
 		date: :date_selector,
 		numeric: :numeric,
 		number: :numeric,
+		file: :file,
 		relation_lookup: :relation_lookup
 	}.freeze
 
@@ -37,7 +39,8 @@ module EditableHelper
 	# Options: placeholder (shown when the value is blank), text (shown instead of the value), editable: false (read only),
 	# editing: true (opens in its edit state), url (where the form goes, the record's own path by default), choices and
 	# selected_value (select), choices, selected_values and placeholder_when_blank (multi_select), param_name (the form
-	# param, record[attribute] by default), and step, min and max (numeric).
+	# param, record[attribute] by default), step, min and max (numeric), and accept (file: the kinds the field asks for, such as
+	# ".pdf,.png", which the model checks again, since a file dropped is not held to them).
 	def editable( record, attribute, type: :text, placeholder: nil, **options )
 		return unless record
 
@@ -57,6 +60,7 @@ module EditableHelper
 			placeholder_when_blank: options[ :placeholder_when_blank ] || placeholder || "",
 			url: options[ :url ],
 			numeric_options: options.slice( :step, :min, :max ),
+			accept: options[ :accept ],
 			dom_id: dom_id( record, attribute )
 	end
 
@@ -95,8 +99,17 @@ private
 
 	# Why: a field whose value was refused reads, once it is closed, as the value that is saved, not the one refused.
 	def editable_saved_value( record, attribute )
+		value = record.public_send( attribute )
+		return editable_saved_file_name( record, attribute, value ) if value.respond_to?( :attached? )
 		return record.attribute_in_database( attribute ) if record.errors[ attribute ].any? && record.respond_to?( :attribute_in_database )
 
-		record.public_send( attribute )
+		value
+	end
+
+	# Why: an attachment reads as its file's name. One the server refused is in the record but not saved, and the database
+	# has no earlier value to ask for, so the saved record is read again for the file it keeps.
+	def editable_saved_file_name( record, attribute, file )
+		file = record.class.find( record.id ).public_send( attribute ) if record.errors[ attribute ].any? && record.persisted?
+		file.filename.to_s if file.attached?
 	end
 end

@@ -7,6 +7,8 @@
 	<%= editable store, :region, type: :select, choices: Store::REGIONS %>
 <% when :staff %>
 	<%= editable store, :staff, type: :numeric, step: 1, min: 0 %>
+<% when :drawing %>
+	<%= editable store, :drawing, type: :file, accept: ".pdf,.png,.jpg,.jpeg", placeholder: "No drawing yet" %>
 <% else %>
 	<%= editable store, attribute %>
 <% end %>

@@ -1,7 +1,9 @@
 <%#
 	One attribute's field, read or being edited. EditableHelper#editable renders it with every local below; the "editable"
 	controller switches between its two states. Read: the value, and a pencil that shows while the pointer is over the field.
-	Editing: the field, a × to cancel, and a ✓ to save that shows once the value has changed, all on one line.
+	Editing: the field, a × to cancel, and a ✓ to save that shows once the value has changed, all on one line. A file's field
+	is a place to drop a file or click to choose one; it is not left when its focus goes, since choosing a file takes the
+	focus to the system's own dialog.
 %>
 <% error = record.errors[ attribute ].first %>
 <% field_data = { editable_target: "input", action: "blur->editable#leave" } %>
@@ -15,7 +17,7 @@
 		<% end %>
 	</div>
 	<% if editable %>
-		<%= form_with model: record, url: url, class: "editable-form", html: { hidden: !editing }, data: { editable_target: "form", action: "submit->editable#beforeSubmit input->editable#compare change->editable#compare keydown->editable#handleKeydown" } do |form| %>
+		<%= form_with model: record, url: url, multipart: type == :file, class: "editable-form", html: { hidden: !editing }, data: { editable_target: "form", action: "submit->editable#beforeSubmit input->editable#compare change->editable#compare keydown->editable#handleKeydown" } do |form| %>
 			<%= hidden_field_tag :editable_attribute, attribute, id: nil %>
 			<%= hidden_field_tag :editable_type, type, id: nil %>
 			<div class="editable-field">
@@ -41,6 +43,12 @@
 					<cds-date-picker allow-input="true" close-on-select="true" date-format="m/d/Y">
 						<cds-date-picker-input kind="single" label-text="" placeholder="mm/dd/yyyy" size="md" value="<%= date&.strftime( "%m/%d/%Y" ) %>" data-editable-target="dateInput" data-action="input->editable#syncDateValue change->editable#syncDateValue"></cds-date-picker-input>
 					</cds-date-picker>
+				<% when :file %>
+					<% asking = t( "shell.editable.file.prompt", default: "Drop a file here, or choose one" ) %>
+					<label class="editable-drop" data-action="dragover->editable#hoverFile dragleave->editable#leaveFile drop->editable#dropFile">
+						<%= form.file_field attribute, class: "editable-file", accept: accept, data: { editable_target: "input", action: "change->editable#nameFile" } %>
+						<span class="editable-picked" data-editable-target="picked" data-asking="<%= asking %>"><%= asking %></span>
+					</label>
 				<% when :numeric %>
 					<%= form.number_field attribute, class: "editable-input", step: numeric_options.fetch( :step, "any" ), min: numeric_options[ :min ], max: numeric_options[ :max ], data: field_data %>
 				<% else %>

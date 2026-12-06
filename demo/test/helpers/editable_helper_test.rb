@@ -83,6 +83,34 @@ class EditableHelperTest < ActionView::TestCase
 		assert_includes html, %(<cds-multi-select-item value="W" selected>West</cds-multi-select-item>)
 	end
 
+	# Shell 0.8.0: a file, as an attachment is.
+	test "When a field is a file, its form sends files, and its field takes the kinds it accepts" do
+		html = editable @store, :drawing, type: :file, accept: ".pdf,.png"
+
+		assert_includes html, %(name="editable_type" value="file")
+		assert_match %r{<form[^>]+enctype="multipart/form-data"}, html
+		assert_match %r{<input[^>]+type="file"[^>]+accept="\.pdf,\.png"|<input[^>]+accept="\.pdf,\.png"[^>]+type="file"}, html
+		assert_includes html, %(name="store[drawing]")
+	end
+
+	test "When a file field has no file, it reads as its placeholder, and with one, as the file's name" do
+		assert_includes editable( @store, :drawing, type: :file, placeholder: "No drawing yet" ), %(<span class="editable-value">No drawing yet</span>)
+
+		@store.drawing.attach( io: StringIO.new( "%PDF-1.4" ), filename: "plan.pdf", content_type: "application/pdf" )
+
+		assert_includes editable( @store, :drawing, type: :file ), %(<span class="editable-value">plan.pdf</span>)
+	end
+
+	test "When a file the server refused is in the record, the field reads as the file saved before it" do
+		@store.drawing.attach( io: StringIO.new( "%PDF-1.4" ), filename: "plan.pdf", content_type: "application/pdf" )
+		@store.drawing = { io: StringIO.new( "text" ), filename: "notes.txt", content_type: "text/plain" }
+		assert_not @store.valid?
+
+		html = editable @store, :drawing, type: :file
+
+		assert_includes html, %(<span class="editable-value">plan.pdf</span>)
+	end
+
 private
 
 	# The fixture store, as a model that declares more names editable inline than Store does, and defines what the block gives.

@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 // drops an unchanged one, and opening another field leaves this one: one field is edited at a time.
 // The server answers a save by rendering the field again, read, or still being edited with its error.
 export default class extends Controller {
-	static targets = [ "read", "pencil", "form", "input", "save", "multiSelect", "hiddenValues", "dateInput", "dateValue" ]
+	static targets = [ "read", "pencil", "form", "input", "save", "picked", "multiSelect", "hiddenValues", "dateInput", "dateValue" ]
 	static values = { editing: Boolean }
 
 	connect() {
@@ -30,6 +30,7 @@ export default class extends Controller {
 		this.formTarget.hidden = true
 		this.readTarget.hidden = false
 		this.formTarget.reset()
+		this.nameFile()
 		this.compare()
 	}
 
@@ -117,14 +118,43 @@ export default class extends Controller {
 		return new URLSearchParams( values ).toString()
 	}
 
-	// Focuses the field with the caret after its value, where a correction is typed. A number field has no caret to place.
+	// Focuses the field with the caret after its value, where a correction is typed. A number or file field has no caret to
+	// place, and refuses one.
 	focusInput() {
 		requestAnimationFrame( () => {
 			if( !this.hasInputTarget ) return
 			this.inputTarget.focus()
 			const end = this.inputTarget.value.length
-			if( this.inputTarget.type !== "number" && this.inputTarget.setSelectionRange ) this.inputTarget.setSelectionRange( end, end )
+			if( this.inputTarget.selectionStart != null ) this.inputTarget.setSelectionRange( end, end )
 		} )
+	}
+
+	// ---- A file -------------------------------------------------------------------------------
+	// The place reads the name of the file chosen, or asks for one; a file dropped on it is the file chosen.
+
+	nameFile() {
+		if( !this.hasPickedTarget ) return
+
+		const file = this.inputTarget.files?.[ 0 ]
+		this.pickedTarget.textContent = file ? file.name : this.pickedTarget.dataset.asking
+	}
+
+	hoverFile( event ) {
+		event.preventDefault()
+		event.currentTarget.classList.add( "editable-drop--over" )
+	}
+
+	leaveFile( event ) {
+		event.currentTarget.classList.remove( "editable-drop--over" )
+	}
+
+	dropFile( event ) {
+		event.preventDefault()
+		this.leaveFile( event )
+		if( !event.dataTransfer?.files.length ) return
+
+		this.inputTarget.files = event.dataTransfer.files
+		this.inputTarget.dispatchEvent( new Event( "change", { bubbles: true } ) )
 	}
 
 	// ---- Carbon's multi-select ----------------------------------------------------------------

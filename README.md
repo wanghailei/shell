@@ -178,7 +178,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.7.1"
+gem "shell", github: "wanghailei/shell", tag: "v0.8.0"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -240,6 +240,7 @@ In a view:
 <%= editable store, :notes, type: :textarea, placeholder: "No notes" %>
 <%= editable store, :region, type: :select, choices: Store::REGIONS %>
 <%= editable store, :staff, type: :numeric, step: 1, min: 0 %>
+<%= editable store, :drawing, type: :file, accept: ".pdf,.png,.jpg,.jpeg", placeholder: "No drawing yet" %>
 <%= editable store, :created_at, text: l( store.created_at.to_date ), editable: false %>
 ```
 
@@ -252,7 +253,7 @@ The helper draws only the field. Where the page sets a label beside it, mark the
 </div>
 ```
 
-The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relation_lookup` (a text field, as in bos), and, with Carbon's web components loaded, `:date_selector` and `:multi_select`. A save submits the record's form to its own path, or to `url:`, with two more params, `editable_attribute` and `editable_type`. The update renders the field again, read, or still open with its error under it when the record has one for that attribute, and says what happened in `side_foot_notice`. Render each field from one partial, for the page and the update alike, so a field rendered again keeps its type, choices and placeholder:
+The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:file`, `:relation_lookup` (a text field, as in bos), and, with Carbon's web components loaded, `:date_selector` and `:multi_select`. A save submits the record's form to its own path, or to `url:`, with two more params, `editable_attribute` and `editable_type`. The update renders the field again, read, or still open with its error under it when the record has one for that attribute, and says what happened in `side_foot_notice`. Render each field from one partial, for the page and the update alike, so a field rendered again keeps its type, choices and placeholder:
 
 ```erb
 <%# app/views/stores/update.turbo_stream.erb; stores/_field renders `editable` with that attribute's options %>
@@ -261,6 +262,8 @@ The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relat
 <% end %>
 <%= turbo_stream.update "side_foot_notice", @store.errors.any? ? @store.errors.full_messages.to_sentence : "Saved." %>
 ```
+
+A `:file` field edits an Active Storage attachment (`has_one_attached`). Opened, it is a place that asks for a file, "Drop a file here, or choose one" (the i18n key `shell.editable.file.prompt`); a click on it opens the system's dialog, limited to `accept:`, and a file dropped on it is chosen as well. The place then reads the file's name and the ✓ shows; ✓ sends the form as `multipart/form-data`. Read, the field shows the attached file's name, or its placeholder. `accept:` only guides the dialog, and a dropped file is not held to it, so the model validates the kinds it takes: a file it refuses leaves the field open with the reason under it, and the field reads, once closed, as the file saved before. Permit the attribute in the controller as any other.
 
 The field's name comes back from the request, so each model names the attributes the helper may render, editable or read only; every Active Record model has `editable_attributes`, from the engine, with nothing to include:
 
@@ -275,7 +278,7 @@ A virtual attribute, such as a key kept in encrypted credentials, is declared th
 
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.7.1`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.8.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -283,8 +286,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.7.1:app/assets/stylesheets/shell.css
-git show v0.7.1:app/javascript/shell.js
+git show v0.8.0:app/assets/stylesheets/shell.css
+git show v0.8.0:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -293,11 +296,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.1/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.8.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.1/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.7.1/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.8.0/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.8.0/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -305,7 +308,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.7.1:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.8.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

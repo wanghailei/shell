@@ -57,7 +57,7 @@ Hailei set these out on 6 December 2026; the `editable` helper and controller ke
 3. **✓ shows only once the value has changed**, and ✓ and × sit on the field's line, touching it and each other. ✓ is the primary button, solid blue with a white tick; × is a plain icon button.
 4. **One field is edited at a time.** Opening another leaves the open one.
 5. **The field is white on the grey background**, with no line under it.
-6. **Enter saves**, and Cmd or Ctrl with Enter in a textarea; **Escape cancels**; **leaving a field saves** a change.
+6. **Enter saves**, and Cmd or Ctrl with Enter in a textarea; **Escape cancels**; **leaving a field saves** a change. A file's field is the exception: choosing a file takes the focus to the system's dialog, so only ✓ saves it.
 7. **A model names what may be edited inline**, with `editable_attributes`; the field's name comes back from the request, so the helper reads no other name from the record. What a save may write is the app's controller's to permit.
 
 Known limit: a touch screen has neither hover nor a keyboard, so there a field cannot be opened. Shell's apps are made for a MacBook, from the 14-inch MacBook Pro down to the MacBook Air, and have no phone or tablet layout.

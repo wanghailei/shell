@@ -1,4 +1,4 @@
-/* Shell 0.7.1 · github.com/wanghailei/shell */
+/* Shell 0.8.0 · github.com/wanghailei/shell */
 
 /* Inline editing: the field EditableHelper#editable renders, and the "editable" controller switches. Everything is in
 	@layer editable, which the page names after shell, so that these rules win over Shell's own:
@@ -97,6 +97,41 @@
 	}
 
 	.editable-input:focus {
+		outline: 2px solid var(--shell-focus);
+		outline-offset: -2px;
+	}
+
+	/* A file's field is a place, white as a field is, that reads the name of the file chosen or asks for one: a click on it
+		opens the system's dialog, and a file dropped on it is chosen. The file input itself is unseen but still in the form,
+		and still reached by the keyboard, whose focus rings the place. */
+	.editable-drop {
+		position: relative;
+		display: flex;
+		align-items: center;
+		height: var(--base-space, 40px);
+		padding: 0px var(--editable-inset);
+		background: var(--cds-field, light-dark(#ffffff, #262626));
+		color: var(--shell-quiet);
+		cursor: pointer;
+		overflow: hidden;
+	}
+
+	.editable-file {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+
+	.editable-picked {
+		min-width: 0px;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.editable-drop:focus-within,
+	.editable-drop--over {
 		outline: 2px solid var(--shell-focus);
 		outline-offset: -2px;
 	}
