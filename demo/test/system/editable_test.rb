@@ -139,6 +139,17 @@ class EditableTest < ApplicationSystemTestCase
 		assert_equal 1, evaluate_script( "window.submits" )
 	end
 
+	test "When the ✓ is pressed twice before the answer, the value is sent once" do
+		open_field :staff
+		field( :staff ).find( "input.editable-input" ).fill_in with: "15"
+		count_submits
+
+		execute_script( "const save = document.querySelector( '##{ dom_id( @store, :staff ) } .editable-save' ); save.click(); save.click()" )
+
+		assert field( :staff ).has_css?( ".editable-value", text: "15" )
+		assert_equal 1, evaluate_script( "window.submits" )
+	end
+
 	test "When Enter is pressed and the field then loses its focus before the answer, the value is sent once" do
 		open_field :staff
 		field( :staff ).find( "input.editable-input" ).fill_in with: "15"
@@ -269,8 +280,9 @@ private
 		assert field( attribute ).has_css?( ".editable-form", visible: true )
 	end
 
-	# Counts every form the page submits from now on, in window.submits: each save is one submit, and one request.
+	# Counts every request a form of the page sends from now on, in window.submits: Turbo starts each one with
+	# turbo:submit-start, and a submit refused before it sends none.
 	def count_submits
-		execute_script( "window.submits = 0; document.addEventListener( 'submit', () => window.submits++, true )" )
+		execute_script( "window.submits = 0; document.addEventListener( 'turbo:submit-start', () => window.submits++ )" )
 	end
 end
