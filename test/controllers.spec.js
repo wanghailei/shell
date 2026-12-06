@@ -126,6 +126,14 @@ test( "a column's head holds back and forward side by side in its first two cell
 	expect( await left( "#side .title" ) - head ).toBe( 80 )
 } )
 
+test( "a column's head without its forward button keeps every head's cells, the title wide after the first", async ( { page } ) => {
+	await page.getByTitle( "Side", { exact: true } ).click()
+	await settle( page )
+	await page.locator( "#side [title=Forward]" ).evaluate( element => element.remove() )
+	const width = await page.locator( "#side .title" ).evaluate( element => element.getBoundingClientRect().width )
+	expect( width ).toBeGreaterThan( 40 )
+} )
+
 test( "a column shows in its head, neck and foot what a page in its body gives for them, and empties what it does not", async ( { page } ) => {
 	await page.getByTitle( "Side", { exact: true } ).click()
 	await settle( page )

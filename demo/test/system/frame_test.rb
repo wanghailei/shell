@@ -58,11 +58,24 @@ class FrameTest < ApplicationSystemTestCase
 		assert_selector ".view-switch [title='Rows'][aria-pressed='false']"
 	end
 
-	test "When the primary button is pressed, a new store is made and opens in side" do
+	test "When the view switch is pressed, side keeps the store it shows, and its history" do
+		click_link "Xian Store"
+		assert_selector "#side .head .title", text: "Xian Store"
+
+		find( ".view-switch [title='Pictures']" ).click
+
+		assert_selector ".demo-stores--pictures"
+		assert_selector "#side .head .title", text: "Xian Store"
+		find( "#side button[title='Back']" ).click
+		assert_selector "#side .head .title", text: "Hangzhou Store"
+	end
+
+	test "When the primary button is pressed, a new store is made, listed in main, and opens in side" do
 		assert_difference -> { Store.count }, 1 do
 			click_button "New store"
-			assert_selector "#side .head .title", text: "New store"
+			assert_selector "#side .head .title", text: "New store 3"
 		end
+		assert_selector "#main .demo-stores a", text: "New store 3"
 	end
 
 	test "When the page opens, the shell controller connects the frame, whose edges drag, and disconnects it when it goes" do

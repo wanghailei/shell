@@ -1,0 +1,4 @@
+<%# The view switch pressed: main's list in the view asked for, and the switch showing it pressed; side and more keep what they
+	show. %>
+<%= turbo_stream.replace "main_view_switch", partial: "pages/view_switch", locals: { view: @view } %>
+<%= turbo_stream.replace "main_stores", partial: "pages/stores", locals: { stores: @stores, view: @view } %>

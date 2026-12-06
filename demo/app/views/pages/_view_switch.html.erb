@@ -1,0 +1,6 @@
+<%# Main's view switch: each view a link that asks for a stream, which redraws main's list and this switch and leaves side and
+	more as they are; the pressed button is the view main shows. %>
+<div id="main_view_switch" class="view-switch">
+	<%= link_to view_path( view: "rows" ), class: "icon-button", title: "Rows", aria: { pressed: view == "rows" }, data: { turbo_stream: true } do %><%= render "shared/icon", name: :list %><% end %>
+	<%= link_to view_path( view: "pictures" ), class: "icon-button", title: "Pictures", aria: { pressed: view == "pictures" }, data: { turbo_stream: true } do %><%= render "shared/icon", name: :grid %><% end %>
+</div>

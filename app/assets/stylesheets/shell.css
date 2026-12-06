@@ -219,8 +219,9 @@
 
 	.head { grid-row: 1; border-bottom: var(--base-border, solid 1px var(--shell-edge)); }
 
-	/* A column with its own back and forward, the column controller's, leads its head with both, then the title. */
-	[data-controller~="column"] > .head {
+	/* A column with its own back and forward, the column controller's, leads its head with both, then the title. A column
+		that leaves them out keeps every head's cells. */
+	[data-controller~="column"] > .head:has( > [data-column-target="forward"] ) {
 		grid-template-columns: var(--base-space, 40px) var(--base-space, 40px) minmax(0px, 1fr);
 	}
 	.neck { grid-row: 2; color: var(--shell-quiet); }

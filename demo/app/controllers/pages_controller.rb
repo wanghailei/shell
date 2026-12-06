@@ -6,6 +6,19 @@ class PagesController < ApplicationController
 	def show
 		@stores = Store.order( :name )
 		@store = params[ :store ] ? Store.find( params[ :store ] ) : @stores.first!
-		@view = VIEWS.include?( params[ :view ] ) ? params[ :view ] : VIEWS.first
+		@view = chosen_view
+	end
+
+	# The view switch, a stream only (view.turbo_stream.erb): it redraws main's list and the switch, so side keeps the store it
+	# shows and its history. The page itself answers no stream, so a form's redirect to it still opens the whole page.
+	def view
+		@stores = Store.order( :name )
+		@view = chosen_view
+	end
+
+private
+
+	def chosen_view
+		VIEWS.include?( params[ :view ] ) ? params[ :view ] : VIEWS.first
 	end
 end
