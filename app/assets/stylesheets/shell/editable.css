@@ -1,0 +1,121 @@
+/* Shell 0.5.0 · github.com/wanghailei/shell */
+
+/* Inline editing: the field EditableHelper#editable renders, and the "editable" controller switches. Everything is in
+	@layer editable, which the page names after shell, so that these rules win over Shell's own:
+		@layer reset, shell, editable; */
+
+@layer editable {
+
+	/* ---- Both states ------------------------------------------------------------------------
+		A row of 40px: the value or the field, then the buttons, each in a 40px cell. The text keeps its place when the field
+		opens, as the value and the field have the same inset. */
+
+	.editable {
+		--editable-inset: calc(var(--base-space, 40px) / 4);
+	}
+
+	.editable-read,
+	.editable-form {
+		display: flex;
+		align-items: center;
+		min-height: var(--base-space, 40px);
+	}
+
+	.editable-read[hidden],
+	.editable-form[hidden] {
+		display: none;
+	}
+
+	.editable--textarea .editable-read,
+	.editable--textarea .editable-form {
+		align-items: start;
+	}
+
+	/* ---- Read -------------------------------------------------------------------------------- */
+
+	.editable-value {
+		flex: 1;
+		min-width: 0px;
+		padding-inline: var(--editable-inset);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		color: var(--shell-text);
+	}
+
+	.editable--textarea .editable-value {
+		padding-block: calc((var(--base-space, 40px) - 1lh) / 2);
+	}
+
+	/* The pencil keeps its cell at rest, unseen, so nothing moves when it shows: while the pointer is over the field, or the
+		keyboard is on it. */
+	.editable-edit {
+		visibility: hidden;
+	}
+
+	.editable:hover .editable-edit,
+	.editable-edit:focus-visible {
+		visibility: visible;
+	}
+
+	/* A value no one may edit is a step quieter, and has no pencil. */
+	.editable--readonly .editable-value {
+		color: var(--shell-quiet);
+	}
+
+	/* ---- Editing ----------------------------------------------------------------------------- */
+
+	.editable-field {
+		flex: 1;
+		min-width: 0px;
+	}
+
+	/* A field is white on Shell's grey, as Carbon's g10 theme draws one, with no line under it; the focus ring is Carbon's. */
+	.editable-input {
+		display: block;
+		width: 100%;
+		height: var(--base-space, 40px);
+		padding: 0px var(--editable-inset);
+		border: none;
+		border-radius: 0px;
+		background: var(--cds-field, light-dark(#ffffff, #262626));
+		color: var(--shell-text);
+		font: inherit;
+	}
+
+	textarea.editable-input {
+		height: auto;
+		min-height: calc(var(--base-space, 40px) * 2);
+		padding-block: calc((var(--base-space, 40px) - 1lh) / 2);
+		resize: vertical;
+	}
+
+	.editable-input:focus {
+		outline: 2px solid var(--shell-focus);
+		outline-offset: -2px;
+	}
+
+	/* The ✓ keeps its cell until the value changes, unseen, so the field does not narrow when it shows. */
+	.editable-save[hidden] {
+		display: grid;
+		visibility: hidden;
+	}
+
+	.editable-save {
+		color: var(--cds-interactive, light-dark(#0f62fe, #4589ff));
+	}
+
+	.editable-error {
+		flex-basis: 100%;
+		padding-inline: var(--editable-inset);
+		color: var(--cds-text-error, light-dark(#da1e28, #ff8389));
+	}
+
+	.editable--error .editable-form {
+		flex-wrap: wrap;
+	}
+
+	.editable--error .editable-input {
+		outline: 2px solid var(--cds-support-error, light-dark(#da1e28, #fa4d56));
+		outline-offset: -2px;
+	}
+}

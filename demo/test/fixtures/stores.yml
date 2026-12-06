@@ -1,0 +1,10 @@
+hangzhou:
+  name: Hangzhou Store
+  notes: Opens at nine.
+  region: East
+  staff: 12
+
+xian:
+  name: Xian Store
+  region: West
+  staff: 8

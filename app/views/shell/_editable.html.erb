@@ -1,0 +1,61 @@
+<%#
+	One attribute's field, read or being edited. EditableHelper#editable renders it with every local below; the "editable"
+	controller switches between its two states. Read: the value, and a pencil that shows while the pointer is over the field.
+	Editing: the field, a × to cancel, and a ✓ to save that shows once the value has changed, all on one line.
+%>
+<% error = record.errors[ attribute ].first %>
+<% field_data = { editable_target: "input", action: "blur->editable#leave" } %>
+<div id="<%= dom_id %>" class="editable<%= " editable--textarea" if type == :textarea %><%= " editable--readonly" unless editable %><%= " editable--error" if error %>"<% if editable %> data-controller="editable" data-editable-editing-value="<%= editing %>"<% end %>>
+	<div class="editable-read" data-editable-target="read"<%= " hidden" if editing && editable %>>
+		<span class="editable-value"><%= text %></span>
+		<% if editable %>
+			<button type="button" class="icon-button editable-edit" data-editable-target="pencil" data-action="editable#edit" title="Edit" aria-label="Edit">
+				<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26h28v2H2zM25.4 9c.8-.8.8-2 0-2.8l-3.6-3.6c-.8-.8-2-.8-2.8 0l-15 15V24h6.4l15-15zm-5-5L24 7.6l-3 3L17.4 7l3-3zM6 22v-3.6l10-10l3.6 3.6l-10 10H6z"/></svg>
+			</button>
+		<% end %>
+	</div>
+	<% if editable %>
+		<%= form_with model: record, url: url, class: "editable-form", html: { hidden: !editing }, data: { editable_target: "form", action: "submit->editable#beforeSubmit input->editable#compare change->editable#compare keydown->editable#handleKeydown" } do |form| %>
+			<%= hidden_field_tag :editable_attribute, attribute, id: nil %>
+			<%= hidden_field_tag :editable_type, type, id: nil %>
+			<div class="editable-field">
+				<% case type %>
+				<% when :textarea %>
+					<%= form.text_area attribute, class: "editable-input", rows: 3, data: { editable_target: "input" } %>
+				<% when :select %>
+					<%= select_tag param_name, options_for_select( choices, selected_value ), class: "editable-input", data: field_data %>
+				<% when :multi_select %>
+					<% values = Array( selected_values ).flat_map { it.to_s.split( "," ) }.map( &:strip ).compact_blank.uniq %>
+					<% param_mode = param_name.end_with?( "[]" ) ? "array" : "csv" %>
+					<%= hidden_field_tag param_name, "", id: nil if param_mode == "array" %>
+					<div data-editable-target="hiddenValues" data-param-name="<%= param_name %>" data-param-mode="<%= param_mode %>"></div>
+					<cds-multi-select id="<%= dom_id %>_multi_select" name="_editable_multi_select_ui" label="<%= values.empty? ? placeholder_when_blank : "" %>" value="<%= values.join( "," ) %>" data-selected-values="<%= values.join( "," ) %>" data-placeholder-when-blank="<%= placeholder_when_blank %>" size="md" selection-feedback="top-after-reopen" data-editable-target="multiSelect" data-action="cds-multi-select-selected->editable#syncMultiSelect cds-multi-select-selected->editable#compare">
+						<% choices.each do |choice| %>
+							<% label, value = choice.is_a?( Array ) ? choice : [ choice, choice ] %>
+							<cds-multi-select-item value="<%= value %>"<%= " selected" if values.include?( value.to_s ) %>><%= label %></cds-multi-select-item>
+						<% end %>
+					</cds-multi-select>
+				<% when :date_selector %>
+					<% date = record.public_send( attribute ) %>
+					<%= hidden_field_tag param_name, date&.strftime( "%Y-%m-%d" ), id: nil, data: { editable_target: "dateValue" } %>
+					<cds-date-picker allow-input="true" close-on-select="true" date-format="m/d/Y" data-editable-target="datePicker">
+						<cds-date-picker-input kind="single" label-text="" placeholder="mm/dd/yyyy" size="md" value="<%= date&.strftime( "%m/%d/%Y" ) %>" data-editable-target="dateInput" data-action="input->editable#syncDateValue change->editable#syncDateValue"></cds-date-picker-input>
+					</cds-date-picker>
+				<% when :numeric %>
+					<%= form.number_field attribute, class: "editable-input", step: numeric_options.fetch( :step, "any" ), min: numeric_options[ :min ], max: numeric_options[ :max ], data: field_data %>
+				<% else %>
+					<%= form.text_field attribute, class: "editable-input", data: field_data %>
+				<% end %>
+			</div>
+			<button type="submit" class="icon-button editable-save" data-editable-target="save" data-action="mousedown->editable#holdFocus" title="Save" aria-label="Save" hidden>
+				<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 24l-9-9l1.414-1.414L13 21.171L26.586 7.586L28 9L13 24z"/></svg>
+			</button>
+			<button type="button" class="icon-button editable-cancel" data-action="mousedown->editable#holdFocus editable#cancel" title="Cancel" aria-label="Cancel">
+				<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16L24 9.4141L22.5859 8L16 14.5859L9.4143 8L8 9.4141L14.5859 16L8 22.5859L9.4143 24L16 17.4141L22.5859 24L24 22.5859L17.4141 16z"/></svg>
+			</button>
+			<% if error %>
+				<div class="editable-error"><%= error %></div>
+			<% end %>
+		<% end %>
+	<% end %>
+</div>

@@ -1,0 +1,13 @@
+<%= turbo_stream.replace dom_id( @store, params[ :editable_attribute ] ) do %>
+	<%= editable @store, params[ :editable_attribute ], type: params[ :editable_type ], choices: Store::REGIONS %>
+<% end %>
+<%= turbo_stream.update "side_foot_notice" do %>
+	<% if @store.errors.any? %>
+		<span class="notice notice--error"><%= @store.errors.full_messages.to_sentence %></span>
+	<% else %>
+		<span class="notice">Saved.</span>
+	<% end %>
+<% end %>
+<%= turbo_stream.replace dom_id( @store ) do %>
+	<%= render "stores/row", store: @store %>
+<% end %>

@@ -1,0 +1,150 @@
+require "application_system_test_case"
+
+# Shell 0.5.0: inline editing, as Hailei set it out on 2026-12-06. The pencil shows only while the pointer is over a field;
+# the pencil opens the field; the ✓ shows only once the value has changed; ✓ and × sit on the field's line; one field is
+# edited at a time.
+class EditableTest < ApplicationSystemTestCase
+	setup do
+		@store = stores( :hangzhou )
+		visit root_path
+	end
+
+	test "When the pointer is over a field, its pencil shows; elsewhere it keeps its place unseen" do
+		pencil = field( :name ).find( ".editable-edit", visible: :all )
+		assert_not pencil.visible?
+		place = pencil.rect
+
+		field( :name ).hover
+		assert pencil.visible?
+		assert_equal place.to_h, pencil.rect.to_h
+	end
+
+	test "When the pencil is pressed, the field opens with × and no ✓" do
+		open_field :name
+
+		assert_equal "Hangzhou Store", field( :name ).find( "input.editable-input" ).value
+		assert field( :name ).has_button?( "Cancel" )
+		assert field( :name ).has_no_button?( "Save" )
+	end
+
+	test "When the value changes, the ✓ shows on the field's line, beside the ×" do
+		open_field :name
+		field( :name ).find( "input.editable-input" ).fill_in with: "Hangzhou West Lake Store"
+
+		save = field( :name ).find_button( "Save" )
+		cancel = field( :name ).find_button( "Cancel" )
+		input = field( :name ).find( "input.editable-input" )
+		assert_equal [ input.rect.y, input.rect.height ], [ save.rect.y, save.rect.height ]
+		assert_equal save.rect.y, cancel.rect.y
+	end
+
+	test "When the value is changed back, the ✓ goes" do
+		open_field :name
+		input = field( :name ).find( "input.editable-input" )
+		input.fill_in with: "Hangzhou West Lake Store"
+		input.fill_in with: "Hangzhou Store"
+
+		assert field( :name ).has_no_button?( "Save" )
+	end
+
+	test "When Enter is pressed after a change, the value is saved and the field is read again" do
+		open_field :name
+		field( :name ).find( "input.editable-input" ).fill_in with: "Hangzhou West Lake Store\n"
+
+		assert field( :name ).has_css?( ".editable-value", text: "Hangzhou West Lake Store" )
+		assert field( :name ).has_no_css?( "input.editable-input" )
+		assert_text "Saved."
+		assert_equal "Hangzhou West Lake Store", @store.reload.name
+	end
+
+	test "When the ✓ is pressed, the value is saved" do
+		open_field :staff
+		field( :staff ).find( "input.editable-input" ).fill_in with: "15"
+		field( :staff ).click_button "Save"
+
+		assert field( :staff ).has_css?( ".editable-value", text: "15" )
+		assert_equal 15, @store.reload.staff
+	end
+
+	test "When Escape is pressed, the field closes and keeps its value" do
+		open_field :name
+		field( :name ).find( "input.editable-input" ).fill_in with: "Gone"
+		field( :name ).find( "input.editable-input" ).send_keys :escape
+
+		assert field( :name ).has_css?( ".editable-value", text: "Hangzhou Store" )
+		assert_equal "Hangzhou Store", @store.reload.name
+	end
+
+	test "When the × is pressed, the field closes and keeps its value" do
+		open_field :name
+		field( :name ).find( "input.editable-input" ).fill_in with: "Gone"
+		field( :name ).click_button "Cancel"
+
+		assert field( :name ).has_css?( ".editable-value", text: "Hangzhou Store" )
+		assert_equal "Hangzhou Store", @store.reload.name
+	end
+
+	test "When another field opens, the open one closes" do
+		open_field :name
+		open_field :staff
+
+		assert field( :name ).has_no_css?( "input.editable-input" )
+		assert field( :staff ).has_css?( "input.editable-input" )
+	end
+
+	test "When a field is left after a change, the change is saved" do
+		open_field :name
+		field( :name ).find( "input.editable-input" ).fill_in with: "Hangzhou Lake Store"
+		find( "#side .neck" ).click
+
+		assert field( :name ).has_css?( ".editable-value", text: "Hangzhou Lake Store" )
+		assert_equal "Hangzhou Lake Store", @store.reload.name
+	end
+
+	test "When Cmd or Ctrl and Enter are pressed in a textarea, it is saved; Enter alone starts a new line" do
+		open_field :notes
+		notes = field( :notes ).find( "textarea" )
+		notes.send_keys [ :end ], "\n", "Closes at nine."
+		notes.send_keys [ :control, :enter ]
+
+		assert field( :notes ).has_css?( ".editable-value", text: "Closes at nine." )
+		assert_equal "Opens at nine.\nCloses at nine.", @store.reload.notes
+	end
+
+	test "When a choice is picked from a list, it is saved" do
+		open_field :region
+		field( :region ).find( "select" ).select "North"
+		field( :region ).click_button "Save"
+
+		assert field( :region ).has_css?( ".editable-value", text: "North" )
+		assert_equal "North", @store.reload.region
+	end
+
+	test "When a save is refused, the field stays open with its error, and the notice says why" do
+		open_field :name
+		field( :name ).find( "input.editable-input" ).fill_in with: " \n"
+
+		assert field( :name ).has_css?( ".editable-error", text: "can't be blank" )
+		assert field( :name ).has_css?( "input.editable-input" )
+		assert_text "Name can't be blank"
+		assert_equal "Hangzhou Store", @store.reload.name
+	end
+
+	test "When a field may not be edited, the pointer over it shows no pencil" do
+		field( :created_at ).hover
+
+		assert field( :created_at ).has_no_css?( ".editable-edit", visible: :all )
+	end
+
+private
+
+	def field( attribute )
+		find( "##{ dom_id( @store, attribute ) }" )
+	end
+
+	def open_field( attribute )
+		field( attribute ).hover
+		field( attribute ).click_button "Edit"
+		assert field( attribute ).has_css?( ".editable-form", visible: true )
+	end
+end

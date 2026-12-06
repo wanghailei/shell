@@ -4,9 +4,10 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Shell demo</title>
+	<%= csrf_meta_tags %>
 	<%# application.css names the layers, so it loads before shell.css. %>
 	<%= stylesheet_link_tag :app %>
-	<%= stylesheet_link_tag "shell" %>
+	<%= stylesheet_link_tag "shell", "shell/editable" %>
 	<%= javascript_importmap_tags %>
 </head>
 <body>

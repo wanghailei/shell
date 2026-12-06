@@ -160,7 +160,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.4.0"
+gem "shell", github: "wanghailei/shell", tag: "v0.5.0"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails: no Node, no build step, no CDN.
@@ -198,9 +198,52 @@ export default class extends Controller {
 
 `demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it.
 
+### Inline editing
+
+One attribute of a record, corrected where it is read. The `editable` helper renders the field read, with its value and a pencil that shows only while the pointer is over the field; its place is kept, so nothing moves when it shows. The pencil opens the field, with a × beside it. Once the value differs from the one the field opened with, a ✓ shows between them, on the field's line. Enter saves a field, and Cmd or Ctrl with Enter a textarea, where Enter alone starts a new line; Escape or the × closes it unchanged. Leaving a field saves a change and drops an unchanged value, and opening another field leaves the open one: one field is edited at a time. The field is white on Shell's grey, with no line under it.
+
+Link its stylesheet with Shell's, name its layer after `shell`, and register Shell's controllers, which the engine pins under `shell/controllers`:
+
+```erb
+<%= stylesheet_link_tag "shell", "shell/editable" %>
+```
+
+```css
+/* application.css */
+@layer reset, shell, editable;
+```
+
+```js
+// app/javascript/application.js, or wherever the app starts Stimulus
+import { eagerLoadControllersFrom } from "@hotwired/stimulus-loading"
+eagerLoadControllersFrom( "shell/controllers", application )   // registers "editable"
+```
+
+In a view:
+
+```erb
+<%= editable store, :name %>
+<%= editable store, :notes, type: :textarea, placeholder: "No notes" %>
+<%= editable store, :region, type: :select, choices: Store::REGIONS %>
+<%= editable store, :staff, type: :numeric, step: 1, min: 0 %>
+<%= editable store, :created_at, text: l( store.created_at.to_date ), editable: false %>
+```
+
+The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relation_lookup`, and, with Carbon's web components loaded, `:date_selector` and `:multi_select`. A save submits the record's form to its own path, or to `url:`, with two more params, `editable_attribute` and `editable_type`. The update renders the field again, read, or still open with its error under it when the record has one for that attribute, and says what happened in `side_foot_notice`:
+
+```erb
+<%# app/views/stores/update.turbo_stream.erb %>
+<%= turbo_stream.replace dom_id( @store, params[ :editable_attribute ] ) do %>
+	<%= editable @store, params[ :editable_attribute ], type: params[ :editable_type ], choices: Store::REGIONS %>
+<% end %>
+<%= turbo_stream.update "side_foot_notice", @store.errors.any? ? @store.errors.full_messages.to_sentence : "Saved." %>
+```
+
+The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController` and its `update.turbo_stream.erb` are the whole of it.
+
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.4.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.5.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -208,8 +251,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.4.0:app/assets/stylesheets/shell.css
-git show v0.4.0:app/javascript/shell.js
+git show v0.5.0:app/assets/stylesheets/shell.css
+git show v0.5.0:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -218,11 +261,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.4.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.4.0/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.4.0/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.0/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.0/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -230,7 +273,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.4.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.5.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

@@ -1,4 +1,4 @@
-<div id="shell" class="show-menu-main">
+<div id="shell" class="show-menu-main-side">
 	<nav id="menu">
 		<div class="head"><span class="logo"></span><span class="title">Shell</span><span></span></div>
 		<div class="neck"><span></span><span class="title"></span><span></span></div>
@@ -6,9 +6,30 @@
 		<div class="foot"><span></span><span class="title"><%= Shell::VERSION %></span><span></span></div>
 	</nav>
 	<main id="main">
-		<div class="head"><span></span><span class="title">Demo</span><span></span></div>
+		<div class="head"><span></span><span class="title">Stores</span><span></span></div>
 		<div class="neck"><span></span><span class="title"></span><span></span></div>
-		<div class="body"></div>
+		<div class="body">
+			<ul class="demo-stores"><%= render partial: "stores/row", collection: @stores, as: :store %></ul>
+		</div>
 		<div class="foot"><span></span><span class="title"></span><span></span></div>
 	</main>
+	<aside id="side">
+		<div class="head"><span></span><span class="title"><%= @store.name %></span><span></span></div>
+		<div class="neck"><span></span><span class="title">Inline editing</span><span></span></div>
+		<div class="body">
+			<dl class="demo-properties">
+				<dt>Name</dt>
+				<dd><%= editable @store, :name %></dd>
+				<dt>Notes</dt>
+				<dd><%= editable @store, :notes, type: :textarea, placeholder: "No notes" %></dd>
+				<dt>Region</dt>
+				<dd><%= editable @store, :region, type: :select, choices: Store::REGIONS %></dd>
+				<dt>Staff</dt>
+				<dd><%= editable @store, :staff, type: :numeric, step: 1, min: 0 %></dd>
+				<dt>Opened</dt>
+				<dd><%= editable @store, :created_at, text: l( @store.created_at.to_date ), editable: false %></dd>
+			</dl>
+		</div>
+		<div class="foot"><span></span><span class="title" id="side_foot_notice"></span><span></span></div>
+	</aside>
 </div>

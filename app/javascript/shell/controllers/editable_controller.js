@@ -1,0 +1,195 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Inline editing of one attribute: the field EditableHelper#editable renders. Read, it shows the value, and a pencil while the
+// pointer is over it. The pencil opens the field; × or Escape closes it unchanged. The ✓ shows only once the value has
+// changed, and saves it, as Enter does in a field and Cmd or Ctrl with Enter in a textarea. Leaving a field saves a change and
+// drops an unchanged one, and opening another field leaves this one: one field is edited at a time.
+// The server answers a save by rendering the field again, read, or still being edited with its error.
+export default class extends Controller {
+	static targets = [ "read", "pencil", "form", "input", "save", "multiSelect", "hiddenValues", "dateInput", "dateValue" ]
+	static values = { editing: Boolean }
+
+	connect() {
+		this.leaveWhenAnotherOpens = this.leaveWhenAnotherOpens.bind( this )
+		window.addEventListener( "editable:open", this.leaveWhenAnotherOpens )
+		if( this.editingValue ) this.open()
+	}
+
+	disconnect() {
+		window.removeEventListener( "editable:open", this.leaveWhenAnotherOpens )
+	}
+
+	edit( event ) {
+		event?.preventDefault()
+		this.open()
+	}
+
+	cancel( event ) {
+		event?.preventDefault()
+		this.formTarget.hidden = true
+		this.readTarget.hidden = false
+		this.formTarget.reset()
+		this.compare()
+	}
+
+	// Leaving the field saves a change and drops an unchanged value.
+	leave() {
+		if( this.formTarget.hidden || this.submitting ) return
+		if( this.changed ) this.save()
+		else this.cancel()
+	}
+
+	save() {
+		if( !this.changed ) return this.cancel()
+		// The server replaces the field; until it does, the field leaving focus must not submit it again.
+		this.submitting = true
+		this.formTarget.requestSubmit()
+	}
+
+	// Carbon's date picker and multi-select keep their values in their own form; the canonical fields Rails reads are
+	// written from them before every submit.
+	beforeSubmit() {
+		this.syncMultiSelect()
+		this.syncDateValue()
+	}
+
+	// Shows the ✓ only while the value differs from the one the field opened with.
+	compare() {
+		if( this.hasSaveTarget ) this.saveTarget.hidden = !this.changed
+	}
+
+	handleKeydown( event ) {
+		if( event.key === "Escape" ) {
+			event.preventDefault()
+			this.cancel()
+			if( this.hasPencilTarget ) this.pencilTarget.focus()
+			return
+		}
+		if( event.key !== "Enter" || event.target.tagName === "BUTTON" ) return
+		if( event.target.tagName === "TEXTAREA" && !( event.metaKey || event.ctrlKey ) ) return
+
+		event.preventDefault()
+		this.save()
+	}
+
+	// A press on ✓ or × keeps the focus in the field, so the field does not lose it, and save or drop the value, before the
+	// button acts.
+	holdFocus( event ) {
+		event.preventDefault()
+	}
+
+	open() {
+		window.dispatchEvent( new CustomEvent( "editable:open", { detail: this } ) )
+		this.readTarget.hidden = true
+		this.formTarget.hidden = false
+		this.hydrateMultiSelectSelection()
+		this.beforeSubmit()
+		this.openedWith = this.snapshot()
+		this.compare()
+		this.focusInput()
+	}
+
+	leaveWhenAnotherOpens( event ) {
+		if( event.detail !== this ) this.leave()
+	}
+
+	get changed() {
+		return this.openedWith !== undefined && this.snapshot() !== this.openedWith
+	}
+
+	// The form's values as they would be submitted.
+	snapshot() {
+		this.beforeSubmit()
+		return new URLSearchParams( new FormData( this.formTarget ) ).toString()
+	}
+
+	focusInput() {
+		requestAnimationFrame( () => {
+			if( this.hasInputTarget ) this.inputTarget.focus()
+		} )
+	}
+
+	// ---- Carbon's multi-select ----------------------------------------------------------------
+	// Its chosen values are mirrored into hidden fields, one per value or one joined with commas, as the param's name asks.
+
+	syncMultiSelect() {
+		if( !this.hasMultiSelectTarget || !this.hasHiddenValuesTarget ) return
+
+		const codes = this.readSelectedMultiSelectCodes()
+		const placeholderWhenBlank = this.multiSelectTarget.dataset.placeholderWhenBlank || ""
+		const paramName = this.hiddenValuesTarget.dataset.paramName || ""
+		const paramMode = this.hiddenValuesTarget.dataset.paramMode || "array"
+
+		this.multiSelectTarget.setAttribute( "label", codes.length > 0 ? "" : placeholderWhenBlank )
+		this.hiddenValuesTarget.replaceChildren()
+		if( !paramName ) return
+
+		const values = paramMode === "csv" ? [ codes.join( "," ) ] : codes
+		values.forEach( value => this.hiddenValuesTarget.append( hiddenInput( paramName, value ) ) )
+	}
+
+	// Reads the chosen values from the items and from the component's value, since Carbon reflects them at different times.
+	readSelectedMultiSelectCodes() {
+		const fromItems = Array.from( this.multiSelectTarget.querySelectorAll( "cds-multi-select-item" ) )
+			.filter( item => item.selected || item.hasAttribute( "selected" ) )
+			.map( item => item.value || item.getAttribute( "value" ) )
+			.filter( Boolean )
+		if( fromItems.length > 0 ) return [ ...new Set( fromItems ) ]
+
+		return parseCodes( this.multiSelectValue() )
+	}
+
+	// Why: Carbon does not always reflect the items the server marked selected, so opening the field marks them again.
+	hydrateMultiSelectSelection() {
+		if( !this.hasMultiSelectTarget ) return
+
+		const codes = parseCodes( this.multiSelectValue() )
+		if( codes.length === 0 ) return
+
+		const chosen = new Set( codes )
+		const apply = () => {
+			this.multiSelectTarget.querySelectorAll( "cds-multi-select-item" ).forEach( item => {
+				item.selected = chosen.has( item.value || item.getAttribute( "value" ) || "" )
+				item.toggleAttribute( "selected", item.selected )
+			} )
+			this.multiSelectTarget.value = codes.join( "," )
+			this.multiSelectTarget.setAttribute( "value", codes.join( "," ) )
+		}
+		apply()
+		requestAnimationFrame( apply )
+	}
+
+	multiSelectValue() {
+		return this.multiSelectTarget.dataset.selectedValues || this.multiSelectTarget.value || this.multiSelectTarget.getAttribute( "value" ) || ""
+	}
+
+	// ---- Carbon's date picker -----------------------------------------------------------------
+	// It shows mm/dd/yyyy; Rails reads YYYY-MM-DD from the hidden field beside it.
+
+	syncDateValue() {
+		if( !this.hasDateInputTarget || !this.hasDateValueTarget ) return
+
+		const shown = this.readDateInputValue()
+		const american = shown.match( /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/ )
+		this.dateValueTarget.value = american ? `${ american[ 3 ] }-${ american[ 1 ].padStart( 2, "0" ) }-${ american[ 2 ].padStart( 2, "0" ) }` : shown
+	}
+
+	// Reads the date from the component's value, its attribute, or the input inside it, whichever Carbon has set.
+	readDateInputValue() {
+		const input = this.dateInputTarget
+		const candidates = [ input.value, input.getAttribute( "value" ), input.shadowRoot?.querySelector( "input" )?.value, input.querySelector( "input" )?.value ]
+		return candidates.map( value => value?.toString().trim() ).find( Boolean ) || ""
+	}
+}
+
+function hiddenInput( name, value ) {
+	const input = document.createElement( "input" )
+	input.type = "hidden"
+	input.name = name
+	input.value = value
+	return input
+}
+
+function parseCodes( raw ) {
+	return raw.toString().split( "," ).map( code => code.trim() ).filter( code => code.length > 0 )
+}

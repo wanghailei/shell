@@ -1,6 +1,24 @@
 /* The layer order, named before shell.css loads: a layer ranks by where it is first named. */
-@layer reset, shell, demo;
+@layer reset, shell, editable, demo;
 
 @layer reset {
 	* { box-sizing: border-box; margin: 0; padding: 0; }
+}
+
+@layer demo {
+	.demo-stores { list-style: none; }
+
+	.demo-properties {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		column-gap: var(--base-space, 40px);
+		align-items: start;
+	}
+
+	.demo-properties dt {
+		line-height: var(--base-space, 40px);
+		color: var(--shell-quiet);
+	}
+
+	.notice--error { color: var(--cds-text-error, light-dark(#da1e28, #ff8389)); }
 }

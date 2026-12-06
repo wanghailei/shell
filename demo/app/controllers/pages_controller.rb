@@ -1,5 +1,7 @@
-# The demo's one page: the frame, with an example of each Shell standard in it.
+# The demo's one page: the frame, with the stores in main and the first of them in side, each of its fields edited inline.
 class PagesController < ApplicationController
 	def show
+		@stores = Store.order( :name )
+		@store = @stores.first!
 	end
 end
