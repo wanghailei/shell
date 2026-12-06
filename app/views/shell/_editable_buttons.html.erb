@@ -1,0 +1,8 @@
+<%# The ✓ and × of an inline field or a new row, in its form: ✓ the primary button, hidden until the value changes, and × a plain
+	icon button. A press on either keeps the focus where it is (holdFocus), so a field does not lose it before the button acts. %>
+<button type="submit" class="icon-button icon-button--primary editable-save" data-editable-target="save" data-action="mousedown->editable#holdFocus" title="Save" aria-label="Save" hidden>
+	<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 24l-9-9l1.414-1.414L13 21.171L26.586 7.586L28 9L13 24z"/></svg>
+</button>
+<button type="button" class="icon-button editable-cancel" data-action="mousedown->editable#holdFocus editable#cancel" title="Cancel" aria-label="Cancel">
+	<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16L24 9.4141L22.5859 8L16 14.5859L9.4143 8L8 9.4141L14.5859 16L8 22.5859L9.4143 24L16 17.4141L22.5859 24L24 22.5859L17.4141 16z"/></svg>
+</button>

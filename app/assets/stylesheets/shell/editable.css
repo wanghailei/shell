@@ -1,4 +1,4 @@
-/* Shell 0.8.0 · github.com/wanghailei/shell */
+/* Shell 0.9.0 · github.com/wanghailei/shell */
 
 /* Inline editing: the field EditableHelper#editable renders, and the "editable" controller switches. Everything is in
 	@layer editable, which the page names after shell, so that these rules win over Shell's own:
@@ -159,5 +159,12 @@
 	.editable--error .editable-input {
 		outline: 2px solid var(--cds-support-error, light-dark(#da1e28, #fa4d56));
 		outline-offset: -2px;
+	}
+
+	/* ---- A new row ----------------------------------------------------------------------------
+		Its fields side by side, sharing the line, with a hairline of the grey under them between each two, so each reads as
+		its own field; the last touches ✓, or × until something is typed. */
+	.editable--new .editable-field + .editable-field {
+		margin-left: 1px;
 	}
 }

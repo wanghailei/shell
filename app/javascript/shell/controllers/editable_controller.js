@@ -5,9 +5,11 @@ import { Controller } from "@hotwired/stimulus"
 // changed, and saves it, as Enter does in a field and Cmd or Ctrl with Enter in a textarea. Leaving a field saves a change and
 // drops an unchanged one, and opening another field leaves this one: one field is edited at a time.
 // The server answers a save by rendering the field again, read, or still being edited with its error.
+// A new row (EditableHelper#editable_new, creating) is always open, and has several fields: ✓ shows once anything is typed in
+// them, × or Escape empties them, and leaving the row, or opening a field elsewhere, keeps what was typed.
 export default class extends Controller {
-	static targets = [ "read", "pencil", "form", "input", "save", "picked", "multiSelect", "hiddenValues", "dateInput", "dateValue" ]
-	static values = { editing: Boolean }
+	static targets = [ "read", "pencil", "form", "input", "save", "picked", "error", "multiSelect", "hiddenValues", "dateInput", "dateValue" ]
+	static values = { editing: Boolean, creating: Boolean }
 
 	connect() {
 		this.leaveWhenAnotherOpens = this.leaveWhenAnotherOpens.bind( this )
@@ -27,6 +29,8 @@ export default class extends Controller {
 	cancel( event ) {
 		event?.preventDefault()
 		this.submitting = false
+		if( this.creatingValue ) return this.empty()
+
 		this.formTarget.hidden = true
 		this.readTarget.hidden = false
 		this.formTarget.reset()
@@ -36,7 +40,7 @@ export default class extends Controller {
 
 	// Leaving the field saves a change and drops an unchanged value.
 	leave() {
-		if( this.formTarget.hidden || this.submitting ) return
+		if( this.creatingValue || this.formTarget.hidden || this.submitting ) return
 		if( this.changed ) this.save()
 		else this.cancel()
 	}
@@ -106,8 +110,18 @@ export default class extends Controller {
 		if( event.detail !== this ) this.leave()
 	}
 
+	// A field has changed from the value it opened with; a new row, once anything is typed in it.
 	get changed() {
+		if( this.creatingValue ) return this.inputTargets.some( input => input.value.trim() !== "" )
+
 		return this.openedWith !== undefined && this.snapshot() !== this.openedWith
+	}
+
+	// A new row emptied, as × or Escape leaves it, with the reasons it was refused gone too.
+	empty() {
+		this.inputTargets.forEach( input => input.value = "" )
+		if( this.hasErrorTarget ) this.errorTarget.hidden = true
+		this.compare()
 	}
 
 	// The form's values as they would be submitted, each as comparableValue has it: read straight into URLSearchParams,

@@ -59,6 +59,7 @@ Hailei set these out on 6 December 2026; the `editable` helper and controller ke
 5. **The field is white on the grey background**, with no line under it.
 6. **Enter saves**, and Cmd or Ctrl with Enter in a textarea; **Escape cancels**; **leaving a field saves** a change. A file's field is the exception: choosing a file takes the focus to the system's dialog, so only ✓ saves it.
 7. **A model names what may be edited inline**, with `editable_attributes`; the field's name comes back from the request, so the helper reads no other name from the record. What a save may write is the app's controller's to permit.
+8. **A new record is made on one line where its list ends** (`editable_new`, asked for by Space's 组件库, 6 December 2026): the one row that is always open, its fields side by side with one ✓ and one × after the last. ✓ shows once anything is typed, Enter saves, Escape or × empties the row, and leaving it keeps what was typed.
 
 Known limit: a touch screen has neither hover nor a keyboard, so there a field cannot be opened. Shell's apps are made for a MacBook, from the 14-inch MacBook Pro down to the MacBook Air, and have no phone or tablet layout.
 

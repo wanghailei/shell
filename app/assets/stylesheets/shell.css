@@ -1,4 +1,4 @@
-/* Shell 0.8.0 · github.com/wanghailei/shell */
+/* Shell 0.9.0 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.

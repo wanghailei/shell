@@ -1,0 +1,19 @@
+<%#
+	A new record made on one line. EditableHelper#editable_new renders it with every local below; the "editable" controller,
+	told the row is new (creating), keeps it open: ✓ shows once anything is typed and sends the form to url as a POST, × or
+	Escape empties the row, and leaving it keeps what was typed, since its fields are filled one after another. The reasons
+	the server refused the record are under the row.
+%>
+<div id="<%= dom_id %>" class="editable editable--new<%= " editable--error" if record.errors.any? %>" data-controller="editable" data-editable-creating-value="true">
+	<%= form_with model: record, url: url, method: :post, class: "editable-form", data: { editable_target: "form", action: "submit->editable#beforeSubmit input->editable#compare change->editable#compare keydown->editable#handleKeydown" } do |form| %>
+		<% attributes.each do |attribute| %>
+			<div class="editable-field">
+				<%= form.text_field attribute, class: "editable-input", placeholder: placeholders.fetch( attribute ), data: { editable_target: "input" } %>
+			</div>
+		<% end %>
+		<%= render "shell/editable_buttons" %>
+		<% if record.errors.any? %>
+			<div class="editable-error" data-editable-target="error"><%= record.errors.full_messages.to_sentence %></div>
+		<% end %>
+	<% end %>
+</div>

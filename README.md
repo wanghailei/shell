@@ -178,7 +178,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.8.0"
+gem "shell", github: "wanghailei/shell", tag: "v0.9.0"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -210,7 +210,7 @@ eagerLoadControllersFrom( "shell/controllers", application )
 | `carbon` | any element | marks the element `data-carbon="ready"` once Carbon has defined every Carbon element in it, and `"pending"` until then |
 | `editable` | an inline field | the field the `editable` helper renders: see Inline editing |
 
-`demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it. Every standard is there to click: the menu button, side's and more's back, forward and close, a store opened in side and its details in more, the view switch, the primary button, the edges to drag, the columns that fold, and each field edited inline. Carbon's own components are not in it: an app loads them itself, and the demo fetches nothing from outside.
+`demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it. Every standard is there to click: the menu button, side's and more's back, forward and close, a store opened in side and its details in more, the view switch, the primary button, the edges to drag, the columns that fold, each field edited inline, and a store added from the new row under main's list. Carbon's own components are not in it: an app loads them itself, and the demo fetches nothing from outside.
 
 ### Inline editing
 
@@ -276,9 +276,30 @@ end
 
 A virtual attribute, such as a key kept in encrypted credentials, is declared the same way, with the reader and writer the model gives it. A subclass keeps its parent's names and may add its own. Any name the model does not declare raises an `ArgumentError` before the record is asked for anything, a column or a method such as `destroy` alike. A record that is not an Active Record model takes the macro with `include Shell::EditableAttributes` in its class. An app upgrading from Shell 0.5 declares, in each model, every name its pages render with the helper, or those pages raise. The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
 
+#### A new record on one line
+
+`editable_new` adds a record where a list ends, on one line: a text field for each attribute, side by side, then one ✓ and one ×. ✓ shows once anything is typed, and sends the form to `url:` as a POST, as Enter does in any of the fields; × or Escape empties the row; leaving the row, or opening a field elsewhere, keeps what was typed. Each field asks for its attribute by name while empty, or by its own words in `placeholders:`. Each attribute must be declared in `editable_attributes`, as for `editable`.
+
+```erb
+<%= editable_new Category, [ :letter, :name ], url: categories_path, placeholders: { name: "New category" } %>
+```
+
+The row's id is `dom_id( Category )`, `new_category`. The app's `create.turbo_stream.erb` appends the new record to its list and draws the row again, empty; a refused record draws the row again from the record itself, with what was typed and the reasons under it, and the controller answers it with `status: :unprocessable_entity`:
+
+```erb
+<% if @category.errors.any? %>
+	<%= turbo_stream.replace dom_id( Category ) do %><%= editable_new @category, [ :letter, :name ], url: categories_path %><% end %>
+<% else %>
+	<%= turbo_stream.append "categories", partial: "categories/category", locals: { category: @category } %>
+	<%= turbo_stream.replace dom_id( Category ) do %><%= editable_new Category, [ :letter, :name ], url: categories_path %><% end %>
+<% end %>
+```
+
+The demo's new store row under main's list, `stores/_new_row` and `stores/create.turbo_stream.erb`, is the whole of it.
+
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.8.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.9.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -286,8 +307,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.8.0:app/assets/stylesheets/shell.css
-git show v0.8.0:app/javascript/shell.js
+git show v0.9.0:app/assets/stylesheets/shell.css
+git show v0.9.0:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -296,11 +317,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.8.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.9.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.8.0/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.8.0/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.9.0/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.9.0/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -308,7 +329,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.8.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.9.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

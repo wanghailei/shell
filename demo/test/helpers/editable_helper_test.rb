@@ -120,6 +120,43 @@ class EditableHelperTest < ActionView::TestCase
 		assert_includes html, %(<span class="editable-value">plan.pdf</span>)
 	end
 
+	# Shell 0.9.0: a new record, made on one line, as Space's 组件库 adds a category.
+	test "When a new row is drawn, it posts a field for each attribute to the url, with one ✓ and one × after them" do
+		html = editable_new Store, [ :name, :region ], url: "/stores"
+
+		assert_includes html, %(id="new_store")
+		assert_match %r{<form[^>]+action="/stores"[^>]+method="post"|<form[^>]+method="post"[^>]+action="/stores"}, html
+		assert_not_includes html, %(name="_method")
+		assert_match %r{<input[^>]+name="store\[name\]"}, html
+		assert_match %r{<input[^>]+name="store\[region\]"}, html
+		assert_equal 1, html.scan( "editable-save" ).size
+		assert_equal 1, html.scan( "editable-cancel" ).size
+		assert_operator html.index( "store[region]" ), :<, html.index( "editable-save" )
+	end
+
+	test "When a new row names an attribute the model does not declare, the helper refuses it" do
+		assert_raises( ArgumentError ) do
+			editable_new Store, [ :name, :destroy ], url: "/stores"
+		end
+	end
+
+	test "When a new row is drawn again for a record the server refused, it keeps what was typed and says why under the row" do
+		store = Store.new( name: "Ningbo Store", region: "Mars" )
+		store.validate
+
+		html = editable_new store, [ :name, :region ], url: "/stores"
+
+		assert_match %r{<input[^>]+value="Mars"}, html
+		assert_includes html, %(<div class="editable-error" data-editable-target="error">Region is not included in the list</div>)
+	end
+
+	test "When a new row is given placeholders, each field shows its own, and otherwise its attribute's name" do
+		html = editable_new Store, [ :name, :region ], url: "/stores", placeholders: { name: "New store" }
+
+		assert_match %r{<input[^>]+placeholder="New store"[^>]+name="store\[name\]"|<input[^>]+name="store\[name\]"[^>]+placeholder="New store"}, html
+		assert_match %r{<input[^>]+placeholder="Region"[^>]+name="store\[region\]"|<input[^>]+name="store\[region\]"[^>]+placeholder="Region"}, html
+	end
+
 private
 
 	# The fixture store, as a model that declares more names editable inline than Store does, and defines what the block gives.

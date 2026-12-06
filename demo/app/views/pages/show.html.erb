@@ -1,6 +1,6 @@
 <%# Every Shell standard to click: the shell controller connects the frame, whose edges drag and whose columns fold, and its
 	actions change the layout; side and more each go back and forward over what their frames have shown (column); main's head
-	leads with the primary button and switches its view; side's fields are edited inline. %>
+	leads with the primary button and switches its view, and its new row adds a store; side's fields are edited inline. %>
 <div id="shell" class="show-menu-main-side" data-controller="shell">
 	<nav id="menu">
 		<div class="head">
@@ -22,9 +22,10 @@
 			<%= render "pages/view_switch", view: @view %>
 			<%= button_to stores_path, class: "icon-button icon-button--primary", title: "New store", form_class: "demo-button" do %><%= render "shared/icon", name: :add %><% end %>
 		</div>
-		<div class="neck"><span></span><span><%= pluralize( @stores.size, "store" ) %></span></div>
+		<div class="neck"><span></span><span id="main_count"><%= pluralize( @stores.size, "store" ) %></span></div>
 		<div class="body">
 			<%= render "pages/stores", stores: @stores, view: @view %>
+			<%= render "stores/new_row", store: Store.new %>
 		</div>
 		<div class="foot"><span></span><span></span></div>
 	</main>

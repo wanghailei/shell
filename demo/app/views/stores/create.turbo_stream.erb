@@ -1,0 +1,13 @@
+<%# A store added from main's new row: main lists it and counts it, and the row is drawn empty again; refused, the row is drawn
+	again with what was typed and why. %>
+<% if @store.errors.any? %>
+	<%= turbo_stream.replace dom_id( Store ) do %>
+		<%= render "stores/new_row", store: @store %>
+	<% end %>
+<% else %>
+	<%= turbo_stream.append "main_stores", partial: "stores/row", locals: { store: @store } %>
+	<%= turbo_stream.update "main_count", pluralize( Store.count, "store" ) %>
+	<%= turbo_stream.replace dom_id( Store ) do %>
+		<%= render "stores/new_row", store: Store.new %>
+	<% end %>
+<% end %>

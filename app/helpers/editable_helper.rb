@@ -36,11 +36,12 @@ module EditableHelper
 	STRICT_TYPES_ENV = "STRICT_INLINE_EDITOR_TYPES".freeze
 
 	# record: the model; attribute: the one it edits; type: one of EDITABLE_TYPE_ALIASES' names, :text by default.
-	# Options: placeholder (shown when the value is blank, read, and in an empty text, textarea or numeric field), text (shown instead of the value), editable: false (read only),
-	# editing: true (opens in its edit state), url (where the form goes, the record's own path by default), choices and
-	# selected_value (select), choices, selected_values and placeholder_when_blank (multi_select), param_name (the form
-	# param, record[attribute] by default), step, min and max (numeric), and accept (file: the kinds the field asks for, such as
-	# ".pdf,.png", which the model checks again, since a file dropped is not held to them).
+	# Options: placeholder (shown when the value is blank, read, and in an empty text, textarea or numeric field), text (shown
+	# instead of the value), editable: false (read only), editing: true (opens in its edit state), url (where the form goes,
+	# the record's own path by default), choices and selected_value (select), choices, selected_values and
+	# placeholder_when_blank (multi_select), param_name (the form param, record[attribute] by default), step, min and max
+	# (numeric), and accept (file: the kinds the field asks for, such as ".pdf,.png", which the model checks again, since a
+	# file dropped is not held to them).
 	def editable( record, attribute, type: :text, placeholder: nil, **options )
 		return unless record
 
@@ -65,6 +66,28 @@ module EditableHelper
 			dom_id: dom_id( record, attribute )
 	end
 
+	# A new record made on one line, at the end of a list: a text field for each attribute, side by side, then one ✓ and one ×.
+	# ✓ shows once anything is typed and POSTs the record's form to url; × or Escape empties the row; leaving it keeps what
+	# was typed. model: the class, or the record the server refused, drawn again with what was typed and the reasons under the
+	# row. placeholders: each field's, its attribute's human name by default. The row's id is dom_id( model ), such as
+	# "new_category", which the app's create stream replaces, with a fresh row on success, as it appends the new record:
+	#
+	#   <%= editable_new Category, [ :letter, :name ], url: categories_path %>
+	def editable_new( model, attributes, url:, placeholders: {} )
+		record = model.is_a?( Class ) ? model.new : model
+		attributes = attributes.map( &:to_sym )
+		attributes.each do
+			refuse_unless_declared( record, it )
+		end
+
+		render "shell/editable_new",
+			record: record,
+			attributes: attributes,
+			url: url,
+			placeholders: editable_new_placeholders( record.class, attributes, placeholders.symbolize_keys ),
+			dom_id: dom_id( record.class )
+	end
+
 private
 
 	# Why: the update stream names the field from the request (editable_attribute), and the helper reads the field by sending
@@ -75,6 +98,15 @@ private
 		return if model.respond_to?( :editable_attribute? ) && model.editable_attribute?( attribute )
 
 		raise ArgumentError, "#{ model.name || model } does not declare '#{ attribute }' editable inline (editable_attributes in the model)."
+	end
+
+	# Why: a new row's fields have no label beside them, so each says what it asks for while empty.
+	def editable_new_placeholders( model, attributes, given )
+		attributes.index_with do
+			given.fetch( it ) do
+				model.human_attribute_name( it )
+			end
+		end
 	end
 
 	def normalise_editable_type( raw_type )

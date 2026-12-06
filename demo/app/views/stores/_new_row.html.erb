@@ -1,0 +1,3 @@
+<%# A new store made on one line under main's list: the page draws it empty, and create.turbo_stream.erb draws it again, empty
+	once the store is added, or with what was typed and why the store was refused. %>
+<%= editable_new store, [ :name, :region ], url: stores_path, placeholders: { name: "New store" } %>
