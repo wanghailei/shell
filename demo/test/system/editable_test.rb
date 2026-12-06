@@ -34,6 +34,20 @@ class EditableTest < ApplicationSystemTestCase
 		assert field( :name ).has_no_button?( "Save" )
 	end
 
+	# An app may put the editable controller on a form of its own with a file field in it, as Space does.
+	test "When a file is chosen in a field's form, ✓ shows, and when the choice is taken back, it goes" do
+		field( :name ).find( "form", visible: :all ).execute_script( "this.insertAdjacentHTML( 'beforeend', '<input type=\"file\" name=\"store[logo]\">' )" )
+		open_field :name
+		assert field( :name ).has_no_button?( "Save" )
+
+		file = field( :name ).find( "input[type=file]" )
+		file.set Rails.root.join( "Gemfile" ).to_s
+		assert field( :name ).has_button?( "Save" )
+
+		file.execute_script( "this.value = ''; this.dispatchEvent( new Event( 'change', { bubbles: true } ) )" )
+		assert field( :name ).has_no_button?( "Save" )
+	end
+
 	test "When the pencil opens a field, what is typed goes at the end of its value" do
 		open_field :name
 		field( :name ).find( "input.editable-input" ).send_keys " West"

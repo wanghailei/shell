@@ -160,7 +160,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.5.0"
+gem "shell", github: "wanghailei/shell", tag: "v0.5.1"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -239,11 +239,11 @@ The types are `:text` (the default), `:textarea`, `:select`, `:numeric`, `:relat
 <%= turbo_stream.update "side_foot_notice", @store.errors.any? ? @store.errors.full_messages.to_sentence : "Saved." %>
 ```
 
-The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
+The field's name comes back from the request, so the helper edits only a name the record can rightly be asked for: one of its attributes, or a virtual attribute the model writes itself, such as a key kept in encrypted credentials. Any other name, such as `destroy`, raises an `ArgumentError` before the record is asked for anything. The controller answers a refused save with `status: :unprocessable_entity` and the same template. The demo's `StoresController`, `stores/_field` and `update.turbo_stream.erb` are the whole of it.
 
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.5.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.5.1`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -251,8 +251,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.5.0:app/assets/stylesheets/shell.css
-git show v0.5.0:app/javascript/shell.js
+git show v0.5.1:app/assets/stylesheets/shell.css
+git show v0.5.1:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -261,11 +261,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.1/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.0/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.0/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.1/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.5.1/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -273,7 +273,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.5.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.5.1:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

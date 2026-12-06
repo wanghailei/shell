@@ -61,12 +61,24 @@ module EditableHelper
 private
 
 	# Why: the update stream names the field from the request (editable_attribute), and the helper reads the field by sending
-	# its name to the record; a name that is no attribute, such as destroy, is refused before anything is sent.
+	# its name to the record; a name that is no attribute, such as destroy, is refused before anything is sent. A virtual
+	# attribute, such as a key kept in encrypted credentials, is no column but is the model's own to write, so it is edited.
 	def refuse_unless_attribute( record, attribute )
 		return unless record.respond_to?( :has_attribute? )
 		return if record.has_attribute?( attribute )
+		return if own_writer?( record, attribute )
 
-		raise ArgumentError, "#{ record.model_name.human } has no attribute '#{ attribute }' to edit inline."
+		raise ArgumentError, "#{ record.model_name.human } has no attribute '#{ attribute }', and no writer of its own for it, to edit inline."
+	end
+
+	# Whether the model writes this name itself: its writer is defined by the model or a module of its own, not by what every
+	# Active Record shares, which writes attributes= and the like. A method that does something, such as destroy, has no writer.
+	def own_writer?( record, attribute )
+		writer = "#{ attribute }="
+		return false unless record.respond_to?( writer )
+
+		shared = defined?( ::ActiveRecord::Base ) ? ::ActiveRecord::Base.ancestors : Object.ancestors
+		!shared.include?( record.public_method( writer ).owner )
 	end
 
 	def normalise_editable_type( raw_type )

@@ -7,11 +7,25 @@ class EditableHelperTest < ActionView::TestCase
 		@store = stores( :hangzhou )
 	end
 
-	test "When the name given is no attribute of the record, the helper refuses it" do
-		assert_raises( ArgumentError ) do
-			editable @store, :destroy
+	test "When the name given is a method of the record that is no attribute, the helper refuses it" do
+		[ :destroy, :delete, :save, :touch, :reload, :update, :attributes, :readonly? ].each do |name|
+			assert_raises( ArgumentError, "#{ name } was not refused." ) do
+				editable @store, name
+			end
 		end
 		assert Store.exists?( @store.id )
+	end
+
+	# A virtual attribute, such as a key kept in encrypted credentials, is no column, but the model gives it a reader and a
+	# writer of its own, so a form can set it.
+	test "When the name given is a virtual attribute the model can write, the helper edits it" do
+		@store.singleton_class.attr_accessor :api_key
+		@store.api_key = "k-1"
+
+		html = editable @store, :api_key
+
+		assert_includes html, %(name="store[api_key]")
+		assert_includes html, "k-1"
 	end
 
 	test "When a type is named by one of its other names, the field carries its own name" do

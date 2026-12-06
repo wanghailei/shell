@@ -102,10 +102,12 @@ export default class extends Controller {
 		return this.openedWith !== undefined && this.snapshot() !== this.openedWith
 	}
 
-	// The form's values as they would be submitted.
+	// The form's values as they would be submitted, each as comparableValue has it: read straight into URLSearchParams,
+	// every file and no file alike was "[object File]", so choosing one was no change (Space 08c39fc, 6 December 2026).
 	snapshot() {
 		this.beforeSubmit()
-		return new URLSearchParams( new FormData( this.formTarget ) ).toString()
+		const values = [ ...new FormData( this.formTarget ) ].map( ( [ name, value ] ) => [ name, comparableValue( value ) ] )
+		return new URLSearchParams( values ).toString()
 	}
 
 	// Focuses the field with the caret after its value, where a correction is typed. A number field has no caret to place.
@@ -197,6 +199,15 @@ function hiddenInput( name, value ) {
 	input.name = name
 	input.value = value
 	return input
+}
+
+// What a form value is compared as: text as it is; a chosen file as its name, size and time, so choosing another is a
+// change; and a file field with nothing chosen, which sends a nameless empty file, as nothing.
+function comparableValue( value ) {
+	if( !( value instanceof File ) ) return value
+	if( !value.name ) return ""
+
+	return [ value.name, value.size, value.lastModified ].join( "/" )
 }
 
 function parseCodes( raw ) {
