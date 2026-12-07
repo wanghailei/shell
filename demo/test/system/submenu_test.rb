@@ -63,32 +63,39 @@ class SubmenuTest < ApplicationSystemTestCase
 		assert_equal [ 40, 80 ], look[ "titles" ]
 	end
 
-	# Shell 0.10.2: the menu stays across visits, so the item a mouse clicked keeps the focus; as Shell's icon buttons, it shows
-	# no focus box for a mouse, and Carbon's for the keyboard.
-	test "When a submenu item is clicked, it shows no focus box, and when the keyboard reaches it, it does" do
+	# Shell 0.10.2: the menu stays across visits, so the row a mouse clicked keeps the focus; as Shell's icon buttons, it shows
+	# no focus box for a mouse, and Carbon's for the keyboard. The look names the focused component and its focus box.
+	FOCUS_BOX = <<~JS
+		( () => {
+			const host = document.activeElement
+			const inner = host.shadowRoot && host.shadowRoot.activeElement
+			if( !inner ) return host.localName
+			const style = getComputedStyle( inner )
+			const box = style.outlineStyle === "none" || style.outlineWidth === "0px" || style.outlineColor === "rgba(0, 0, 0, 0)" ? "none" : `${ style.outlineWidth } ${ style.outlineStyle }`
+			return `${ host.localName } ${ inner.getAttribute( "part" ).split( " " )[ 0 ] }: ${ box }`
+		} )()
+	JS
+
+	test "When a submenu item or the submenu's title is clicked, it shows no focus box, and when the keyboard reaches it, it does" do
 		visit root_path( view: "pictures" )
 		find( "#menu cds-side-nav-menu-item", text: "Rows" ).click
 		assert_selector "#menu cds-side-nav-menu-item[active]", text: "Rows"
-		outline = <<~JS
-			( () => {
-				const item = document.activeElement
-				if( item.localName !== "cds-side-nav-menu-item" ) return item.localName
-				const style = getComputedStyle( item.shadowRoot.querySelector( "[part~='link']" ) )
-				return style.outlineStyle === "none" || style.outlineWidth === "0px" || style.outlineColor === "rgba(0, 0, 0, 0)" ? "none" : `${ style.outlineWidth } ${ style.outlineStyle }`
-			} )()
-		JS
 		# Carbon fades its focus box in over 110ms (transition: outline .11s), so each look waits past that
 		sleep 0.3
-		assert_equal "none", evaluate_script( outline )
+		assert_equal "cds-side-nav-menu-item link: none", evaluate_script( FOCUS_BOX )
+
+		find( "#menu cds-side-nav-menu" ).shadow_root.find( "[part~='expando']" ).click
+		sleep 0.3
+		assert_equal "cds-side-nav-menu expando: none", evaluate_script( FOCUS_BOX )
 
 		visit root_path( view: "pictures" )
-		12.times do
-			break if evaluate_script( "document.activeElement.localName" ) == "cds-side-nav-menu-item"
-
+		looks = 12.times.map do
 			page.driver.browser.action.send_keys( :tab ).perform
+			sleep 0.3
+			evaluate_script( FOCUS_BOX )
 		end
-		sleep 0.3
-		assert_equal "2px solid", evaluate_script( outline )
+		assert_includes looks, "cds-side-nav-menu expando: 2px solid"
+		assert_includes looks, "cds-side-nav-menu-item link: 2px solid"
 	end
 
 	test "When the submenu's title is pressed, Carbon closes it, and opens it again" do
