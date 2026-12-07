@@ -1,5 +1,5 @@
-<%# Every Shell standard to click: the shell controller connects the frame, whose edges drag and whose columns fold, and its
-	actions change the layout; side and more each go back and forward over what their frames have shown (column); main's head
+<%# Every Shell standard to click: the menu holds a submenu, Carbon's, of main's two views; the shell controller connects the
+	frame, whose edges drag and whose columns fold, and its actions change the layout; side and more each go back and forward over what their frames have shown (column); main's head
 	leads with the primary button and switches its view, and its new row adds a store; side's fields are edited inline. %>
 <div id="shell" class="show-menu-main-side" data-controller="shell">
 	<nav id="menu">
@@ -9,9 +9,7 @@
 		</div>
 		<div class="neck"><span></span><span>DEMO</span></div>
 		<div class="body">
-			<ul class="demo-menu">
-				<li><%= link_to "Stores", root_path, aria: { current: "page" } %></li>
-			</ul>
+			<%= submenu "Stores", [ [ "Rows", root_path( view: "rows" ) ], [ "Pictures", root_path( view: "pictures" ) ] ], current: root_path( view: @view ) %>
 		</div>
 		<div class="foot"><span></span><span><%= Shell::VERSION %></span></div>
 	</nav>

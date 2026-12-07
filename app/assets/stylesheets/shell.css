@@ -1,4 +1,4 @@
-/* Shell 0.9.0 · github.com/wanghailei/shell */
+/* Shell 0.10.0 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.
@@ -370,5 +370,61 @@
 		--cds-border-strong: transparent;
 		--cds-border-strong-01: transparent;
 		--cds-search-border-bottom: none;
+	}
+
+	/* A menu that holds a menu (SubmenuHelper#submenu): Carbon's UI Shell side-nav menu, which expands and collapses
+		itself, and its items. It is drawn as the menu's rows, only through Carbon's tokens and the parts its components
+		expose (Booklet's and Nexus's, approved by Hailei, 11 November 2026): its row the menu's full width, 40px high, its
+		title from the base space, as the menu's other rows, and its chevron centred in the row's last base space; an item's
+		title from the base space too. Booklet's menus had a number in the row's first base space, Carbon's title icon; the
+		helper gives none, so the row's own inset puts the title there. Each row has a 3px marker at its left edge, in the
+		accent for the current item and for the menu that holds it; the current item has the hover's background as well.
+		Carbon's own selected background and bar are put out, as the marker stands for them. */
+	#menu cds-side-nav-menu {
+		display: block;
+		margin-inline: calc(-1 * var(--base-space, 40px));
+		--cds-heading-compact-01-font-size: 1em;
+		--cds-heading-compact-01-font-weight: 400;
+		--cds-heading-compact-01-line-height: var(--base-space, 40px);
+		--cds-heading-compact-01-letter-spacing: 0px;
+		--cds-icon-secondary: var(--shell-quiet);
+		--cds-icon-primary: var(--shell-quiet);
+		--cds-text-primary: var(--shell-text);
+		--cds-background-selected: transparent;
+		--cds-border-interactive: transparent;
+		--cds-focus: var(--shell-focus);
+	}
+
+	#menu cds-side-nav-menu::part(expando) {
+		block-size: var(--base-space, 40px);
+		padding: 0px 0px 0px calc(var(--base-space, 40px) - 3px);
+		color: var(--shell-quiet);
+		border-left: 3px solid transparent;
+	}
+	#menu cds-side-nav-menu::part(title) { flex: 1; font-weight: inherit; }
+	#menu cds-side-nav-menu::part(expando-icon-container) { flex: 0 0 var(--base-space, 40px); justify-content: center; }
+
+	#menu cds-side-nav-menu-item::part(link) {
+		block-size: var(--base-space, 40px);
+		padding: 0px var(--base-space, 40px) 0px calc(var(--base-space, 40px) - 3px);
+		color: var(--shell-quiet);
+		font-weight: inherit;
+		border-left: 3px solid transparent;
+	}
+
+	#menu cds-side-nav-menu-item::part(title) { font-size: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; color: inherit; }
+
+	#menu cds-side-nav-menu::part(expando):hover,
+	#menu cds-side-nav-menu-item::part(link):hover {
+		background: var(--shell-hover);
+		color: var(--shell-text);
+	}
+
+	#menu cds-side-nav-menu[active]::part(expando) { color: var(--shell-text); border-left-color: var(--shell-accent); }
+
+	#menu cds-side-nav-menu-item[active]::part(link) {
+		background: var(--shell-hover);
+		color: var(--shell-text);
+		border-left-color: var(--shell-accent);
 	}
 }

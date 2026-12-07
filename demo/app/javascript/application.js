@@ -1,4 +1,6 @@
 import "@hotwired/turbo-rails"
+// Carbon's side-nav menu and its items, for the menu's submenu; Shell draws them but an app loads them (vendor/javascript/carbon).
+import "carbon/side-nav-menu"
 import { Application } from "@hotwired/stimulus"
 import { eagerLoadControllersFrom } from "@hotwired/stimulus-loading"
 

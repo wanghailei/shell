@@ -1,0 +1,54 @@
+require "application_system_test_case"
+
+# Shell 0.10.0: the demo's menu holds a submenu, Carbon's side-nav menu, drawn as the menu's rows: each row 40px high and the
+# menu's full width, the current item with the accent's 3px bar, and Carbon's own expanding and collapsing.
+class SubmenuTest < ApplicationSystemTestCase
+	test "When the page opens in a view, the menu's submenu is open, with that view's item current" do
+		visit root_path( view: "pictures" )
+
+		assert_selector "#menu cds-side-nav-menu[title='Stores'][expanded][active]"
+		assert_selector "#menu cds-side-nav-menu-item[active]", text: "Pictures"
+		assert_no_selector "#menu cds-side-nav-menu-item[active]", text: "Rows"
+	end
+
+	test "When the submenu is drawn, its rows span the menu, each 40px high, with their titles in line, and the current item has the accent's bar" do
+		visit root_path( view: "pictures" )
+		assert_selector "#menu cds-side-nav-menu-item[active]"
+
+		look = evaluate_script( <<~JS )
+			( () => {
+				const menu = document.querySelector( "#menu cds-side-nav-menu" )
+				const part = ( host, name ) => host.shadowRoot.querySelector( `[part~='${ name }']` )
+				const current = part( document.querySelector( "#menu cds-side-nav-menu-item[active]" ), "link" )
+				const row = part( menu, "expando" ).getBoundingClientRect()
+				const column = document.querySelector( "#menu" ).getBoundingClientRect()
+				const accent = getComputedStyle( document.getElementById( "shell" ) ).getPropertyValue( "--shell-accent" )
+				const probe = document.createElement( "span" )
+				probe.style.color = accent
+				document.body.append( probe )
+				const titles = [ part( menu, "title" ), part( document.querySelector( "#menu cds-side-nav-menu-item" ), "title" ) ].map( title => title.getBoundingClientRect().left - column.left )
+				return { defined: !!customElements.get( "cds-side-nav-menu" ), rowHeight: row.height, rowLeft: row.left, rowRight: row.right, titles: titles,
+					menuLeft: column.left, menuRight: column.right, itemHeight: current.getBoundingClientRect().height,
+					bar: getComputedStyle( current ).borderLeftColor, barWidth: getComputedStyle( current ).borderLeftWidth, accent: getComputedStyle( probe ).color }
+			} )()
+		JS
+		assert look[ "defined" ], "Carbon's side-nav menu is not loaded."
+		assert_equal [ 40, 40 ], [ look[ "rowHeight" ], look[ "itemHeight" ] ]
+		assert_equal look[ "menuLeft" ], look[ "rowLeft" ]
+		assert_in_delta look[ "menuRight" ] - 1, look[ "rowRight" ], 0.5
+		assert_equal [ "3px", look[ "accent" ] ], [ look[ "barWidth" ], look[ "bar" ] ]
+		# The menu's title and its items' start one base space in, as the menu's other rows do.
+		assert_equal [ 40, 40 ], look[ "titles" ]
+	end
+
+	test "When the submenu's title is pressed, Carbon closes it, and opens it again" do
+		visit root_path
+		assert_selector "#menu cds-side-nav-menu[expanded]"
+
+		execute_script( "document.querySelector( '#menu cds-side-nav-menu' ).shadowRoot.querySelector( \"[part~='expando']\" ).click()" )
+		assert_no_selector "#menu cds-side-nav-menu[expanded]"
+
+		execute_script( "document.querySelector( '#menu cds-side-nav-menu' ).shadowRoot.querySelector( \"[part~='expando']\" ).click()" )
+		assert_selector "#menu cds-side-nav-menu[expanded]"
+	end
+end

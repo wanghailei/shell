@@ -6,11 +6,9 @@
 }
 
 @layer demo {
-	/* The menu's links and main's stores, as rows of one cell's height; hover changes only a colour. */
-	.demo-menu,
+	/* Main's stores, as rows of one cell's height; hover changes only a colour. */
 	.demo-stores { list-style: none; }
 
-	.demo-menu a,
 	.demo-stores a {
 		display: block;
 		line-height: var(--base-space, 40px);
@@ -18,10 +16,7 @@
 		text-decoration: none;
 	}
 
-	.demo-menu a:hover,
 	.demo-stores a:hover { background: var(--cds-background-hover, light-dark(rgba(141, 141, 141, 0.12), rgba(141, 141, 141, 0.16))); }
-
-	.demo-menu a[aria-current="page"] { font-weight: 600; }
 
 	/* The same stores as pictures, the other view of the view switch: cards that fill the body's width. */
 	.demo-stores--pictures {

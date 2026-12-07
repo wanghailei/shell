@@ -1,4 +1,4 @@
-/* Shell 0.9.0 · github.com/wanghailei/shell */
+/* Shell 0.10.0 · github.com/wanghailei/shell */
 
 /* Inline editing: the field EditableHelper#editable renders, and the "editable" controller switches. Everything is in
 	@layer editable, which the page names after shell, so that these rules win over Shell's own:

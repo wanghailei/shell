@@ -178,7 +178,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.9.0"
+gem "shell", github: "wanghailei/shell", tag: "v0.10.0"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -210,7 +210,7 @@ eagerLoadControllersFrom( "shell/controllers", application )
 | `carbon` | any element | marks the element `data-carbon="ready"` once Carbon has defined every Carbon element in it, and `"pending"` until then |
 | `editable` | an inline field | the field the `editable` helper renders: see Inline editing |
 
-`demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it. Every standard is there to click: the menu button, side's and more's back, forward and close, a store opened in side and its details in more, the view switch, the primary button, the edges to drag, the columns that fold, each field edited inline, and a store added from the new row under main's list. Carbon's own components are not in it: an app loads them itself, and the demo fetches nothing from outside.
+`demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it. Every standard is there to click: the menu's submenu, the menu button, side's and more's back, forward and close, a store opened in side and its details in more, the view switch, the primary button, the edges to drag, the columns that fold, each field edited inline, and a store added from the new row under main's list. Of Carbon's own components it loads only the side-nav menu's two, from its own `vendor/javascript/carbon/`: an app loads Carbon's components itself, and the demo fetches nothing from outside.
 
 ### Inline editing
 
@@ -297,9 +297,19 @@ The row's id is `dom_id( Category )`, `new_category`. The app's `create.turbo_st
 
 The demo's new store row under main's list, `stores/_new_row` and `stores/create.turbo_stream.erb`, is the whole of it.
 
+### A menu that holds a menu
+
+In the menu's body, a row that opens a menu of links one level under it is Carbon's UI Shell side-nav menu, `cds-side-nav-menu`, its links Carbon's `cds-side-nav-menu-item`. Carbon expands and collapses it; Shell draws it as the menu's rows, through Carbon's tokens and the parts its components expose: each row the menu's full width and 40px high, a 3px marker at its left edge in `--shell-accent` for the current link and the menu that holds it, and the current link on the hover's background. The `submenu` helper writes the markup; the link to the page shown is Carbon's `active`, with `aria-current="page"`, and the menu that holds it is `active` and opens `expanded`:
+
+```erb
+<%= submenu "Stores", [ [ "Rows", root_path( view: "rows" ) ], [ "Pictures", root_path( view: "pictures" ) ] ] %>
+```
+
+`current:` is the path of the page shown, `request.fullpath` by default. Shell does not load Carbon's components: the app loads `@carbon/web-components`' `ui-shell` module, or only its `side-nav-menu` and `side-nav-menu-item`. The demo loads those two from `demo/vendor/javascript/carbon/`, copied from Booklet with their licences, and its menu holds a submenu of main's two views.
+
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.9.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.10.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -307,8 +317,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.9.0:app/assets/stylesheets/shell.css
-git show v0.9.0:app/javascript/shell.js
+git show v0.10.0:app/assets/stylesheets/shell.css
+git show v0.10.0:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -317,11 +327,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.9.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.9.0/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.9.0/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.0/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.0/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -329,7 +339,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.9.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.10.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it
