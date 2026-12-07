@@ -1,6 +1,7 @@
-<%# A menu that holds a menu: Carbon's side-nav menu and its items, as SubmenuHelper#submenu renders them. %>
-<cds-side-nav-menu title="<%= title %>"<% if holding %> expanded active<% end %>>
+<%# A menu that holds a menu: Carbon's side-nav menu and its items, as SubmenuHelper#submenu renders them. The submenu
+	controller keeps the current item the page shown when the menu stays across Turbo visits (data-turbo-permanent). %>
+<cds-side-nav-menu title="<%= title %>" data-controller="submenu"<% if holding %> expanded active<% end %>>
 	<% links.each do |label, path| %>
-		<cds-side-nav-menu-item href="<%= path %>"<% if path == current %> active aria-current="page"<% end %>><%= label %></cds-side-nav-menu-item>
+		<cds-side-nav-menu-item href="<%= path %>" data-submenu-target="item"<% if path == current %> active aria-current="page"<% end %>><%= label %></cds-side-nav-menu-item>
 	<% end %>
 </cds-side-nav-menu>

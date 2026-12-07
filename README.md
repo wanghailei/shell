@@ -178,7 +178,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.10.0"
+gem "shell", github: "wanghailei/shell", tag: "v0.10.1"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -209,6 +209,7 @@ eagerLoadControllersFrom( "shell/controllers", application )
 | `column` | side, more | each column's own back and forward (`column#back`, `column#forward`) over the pages its body's Turbo Frame has shown, and its title, neck and foot from what each page gives for them; its head leads with back and forward, then the title; the markup is in the file's comments |
 | `carbon` | any element | marks the element `data-carbon="ready"` once Carbon has defined every Carbon element in it, and `"pending"` until then |
 | `editable` | an inline field | the field the `editable` helper renders: see Inline editing |
+| `submenu` | a submenu | the `submenu` helper attaches it: in a menu that stays across Turbo visits (`data-turbo-permanent`), the submenu takes the marking the server drew into each new page, so its current item stays the page shown |
 
 `demo/` is a Rails app on Shell, to run and to copy from: `bin/rails db:prepare` and `bin/rails server` in it. Every standard is there to click: the menu's submenu, the menu button, side's and more's back, forward and close, a store opened in side and its details in more, the view switch, the primary button, the edges to drag, the columns that fold, each field edited inline, and a store added from the new row under main's list. Of Carbon's own components it loads only the side-nav menu's two, from its own `vendor/javascript/carbon/`: an app loads Carbon's components itself, and the demo fetches nothing from outside.
 
@@ -305,11 +306,11 @@ In the menu's body, a row that opens a menu of links one level under it is Carbo
 <%= submenu "Stores", [ [ "Rows", root_path( view: "rows" ) ], [ "Pictures", root_path( view: "pictures" ) ] ] %>
 ```
 
-`current:` is the path of the page shown, `request.fullpath` by default. Shell does not load Carbon's components: the app loads `@carbon/web-components`' `ui-shell` module, or only its `side-nav-menu` and `side-nav-menu-item`. The demo loads those two from `demo/vendor/javascript/carbon/`, copied from Booklet with their licences, and its menu holds a submenu of main's two views.
+`current:` is the path of the page shown, `request.fullpath` by default. A menu kept across Turbo visits, `<nav id="menu" data-turbo-permanent>`, keeps the first page's markup, so the helper attaches Shell's `submenu` controller, which takes each new page's marking before it renders; the app registers Shell's controllers as Stimulus controllers above. Shell does not load Carbon's components: the app loads `@carbon/web-components`' `ui-shell` module, or only its `side-nav-menu` and `side-nav-menu-item`. The demo loads those two from `demo/vendor/javascript/carbon/`, copied from Booklet with their licences, and its menu holds a submenu of main's two views.
 
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.10.0`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.10.1`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -317,8 +318,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.10.0:app/assets/stylesheets/shell.css
-git show v0.10.0:app/javascript/shell.js
+git show v0.10.1:app/assets/stylesheets/shell.css
+git show v0.10.1:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -327,11 +328,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.0/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.1/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.0/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.0/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.1/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.1/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -339,7 +340,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.10.0:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.10.1:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it

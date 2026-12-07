@@ -2,7 +2,7 @@
 	frame, whose edges drag and whose columns fold, and its actions change the layout; side and more each go back and forward over what their frames have shown (column); main's head
 	leads with the primary button and switches its view, and its new row adds a store; side's fields are edited inline. %>
 <div id="shell" class="show-menu-main-side" data-controller="shell">
-	<nav id="menu">
+	<nav id="menu" data-turbo-permanent>
 		<div class="head">
 			<span class="logo"><%= render "shared/icon", name: :cube %></span>
 			<span class="title">Shell</span>

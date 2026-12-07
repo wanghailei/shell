@@ -8,15 +8,15 @@ class SubmenuHelperTest < ActionView::TestCase
 	test "When a submenu is drawn, it is Carbon's side-nav menu, with an item for each link, and the current one active" do
 		html = submenu "Stores", [ [ "Rows", "/?view=rows" ], [ "Pictures", "/?view=pictures" ] ], current: "/?view=pictures"
 
-		assert_match %r{<cds-side-nav-menu title="Stores" expanded active>}, html
-		assert_includes html, %(<cds-side-nav-menu-item href="/?view=rows">Rows</cds-side-nav-menu-item>)
-		assert_includes html, %(<cds-side-nav-menu-item href="/?view=pictures" active aria-current="page">Pictures</cds-side-nav-menu-item>)
+		assert_match %r{<cds-side-nav-menu title="Stores" data-controller="submenu" expanded active>}, html
+		assert_includes html, %(<cds-side-nav-menu-item href="/?view=rows" data-submenu-target="item">Rows</cds-side-nav-menu-item>)
+		assert_includes html, %(<cds-side-nav-menu-item href="/?view=pictures" data-submenu-target="item" active aria-current="page">Pictures</cds-side-nav-menu-item>)
 	end
 
 	test "When a submenu holds no current item, it is closed, and nothing in it is active" do
 		html = submenu "Stores", [ [ "Rows", "/?view=rows" ] ], current: "/elsewhere"
 
-		assert_includes html, %(<cds-side-nav-menu title="Stores">)
+		assert_includes html, %(<cds-side-nav-menu title="Stores" data-controller="submenu">)
 		assert_not_includes html, "active"
 	end
 
