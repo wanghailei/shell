@@ -1,4 +1,4 @@
-/* Shell 0.10.1 · github.com/wanghailei/shell */
+/* Shell 0.10.2 · github.com/wanghailei/shell */
 
 /* An application's frame: up to four columns, menu | main | side | more, each in four rows, head | neck | body | foot.
 	Only a body scrolls. Which columns show is one layout class on #shell; shell.js changes it.
@@ -376,10 +376,12 @@
 		itself, and its items. It is drawn as the menu's rows, only through Carbon's tokens and the parts its components
 		expose (Booklet's and Nexus's, approved by Hailei, 11 November 2026): its row the menu's full width, 40px high, its
 		title from the base space, as the menu's other rows, and its chevron centred in the row's last base space; an item's
-		title from the base space too. Booklet's menus had a number in the row's first base space, Carbon's title icon; the
-		helper gives none, so the row's own inset puts the title there. Each row has a 3px marker at its left edge, in the
-		accent for the current item and for the menu that holds it; the current item has the hover's background as well.
-		Carbon's own selected background and bar are put out, as the marker stands for them. */
+		title one base space further in, under the menu's, where Booklet's items' titles stand after their numbers. Booklet's
+		menus had a number in the row's first base space, Carbon's title icon; the helper gives none, so the row's own inset
+		puts the title there. Each row has a 3px marker at its left edge, in the accent for the current item and for the menu
+		that holds it; the current item has the hover's background as well. Carbon's own selected background and bar are put
+		out, as the marker stands for them. The menu stays across visits, so a row a mouse clicked keeps the focus: as the
+		icon buttons, it shows Carbon's focus box only for the keyboard. */
 	#menu cds-side-nav-menu {
 		display: block;
 		margin-inline: calc(-1 * var(--base-space, 40px));
@@ -406,7 +408,7 @@
 
 	#menu cds-side-nav-menu-item::part(link) {
 		block-size: var(--base-space, 40px);
-		padding: 0px var(--base-space, 40px) 0px calc(var(--base-space, 40px) - 3px);
+		padding: 0px var(--base-space, 40px) 0px calc(2 * var(--base-space, 40px) - 3px);
 		color: var(--shell-quiet);
 		font-weight: inherit;
 		border-left: 3px solid transparent;
@@ -419,6 +421,9 @@
 		background: var(--shell-hover);
 		color: var(--shell-text);
 	}
+
+	#menu cds-side-nav-menu::part(expando):focus:not(:focus-visible),
+	#menu cds-side-nav-menu-item::part(link):focus:not(:focus-visible) { outline: none; }
 
 	#menu cds-side-nav-menu[active]::part(expando) { color: var(--shell-text); border-left-color: var(--shell-accent); }
 

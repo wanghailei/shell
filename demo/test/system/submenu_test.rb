@@ -58,8 +58,37 @@ class SubmenuTest < ApplicationSystemTestCase
 		assert_equal [ look[ "rowLeft" ], look[ "rowRight" ] ], [ look[ "itemLeft" ], look[ "itemRight" ] ]
 		# The current item and the menu that holds it both carry the accent's bar.
 		assert_equal [ "3px", look[ "accent" ], look[ "accent" ] ], [ look[ "barWidth" ], look[ "bar" ], look[ "titleBar" ] ]
-		# The menu's title and its items' start one base space in, as the menu's other rows do.
-		assert_equal [ 40, 40 ], look[ "titles" ]
+		# The menu's title starts one base space in, as the menu's other rows do; its items' one base space further, under it,
+		# where Booklet's items' titles stand after their numbers (Shell 0.10.2).
+		assert_equal [ 40, 80 ], look[ "titles" ]
+	end
+
+	# Shell 0.10.2: the menu stays across visits, so the item a mouse clicked keeps the focus; as Shell's icon buttons, it shows
+	# no focus box for a mouse, and Carbon's for the keyboard.
+	test "When a submenu item is clicked, it shows no focus box, and when the keyboard reaches it, it does" do
+		visit root_path( view: "pictures" )
+		find( "#menu cds-side-nav-menu-item", text: "Rows" ).click
+		assert_selector "#menu cds-side-nav-menu-item[active]", text: "Rows"
+		outline = <<~JS
+			( () => {
+				const item = document.activeElement
+				if( item.localName !== "cds-side-nav-menu-item" ) return item.localName
+				const style = getComputedStyle( item.shadowRoot.querySelector( "[part~='link']" ) )
+				return style.outlineStyle === "none" || style.outlineWidth === "0px" || style.outlineColor === "rgba(0, 0, 0, 0)" ? "none" : `${ style.outlineWidth } ${ style.outlineStyle }`
+			} )()
+		JS
+		# Carbon fades its focus box in over 110ms (transition: outline .11s), so each look waits past that
+		sleep 0.3
+		assert_equal "none", evaluate_script( outline )
+
+		visit root_path( view: "pictures" )
+		12.times do
+			break if evaluate_script( "document.activeElement.localName" ) == "cds-side-nav-menu-item"
+
+			page.driver.browser.action.send_keys( :tab ).perform
+		end
+		sleep 0.3
+		assert_equal "2px solid", evaluate_script( outline )
 	end
 
 	test "When the submenu's title is pressed, Carbon closes it, and opens it again" do

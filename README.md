@@ -178,7 +178,7 @@ Shell is a Rails engine. Bundle it from a release tag:
 
 ```ruby
 # Gemfile
-gem "shell", github: "wanghailei/shell", tag: "v0.10.1"
+gem "shell", github: "wanghailei/shell", tag: "v0.10.2"
 ```
 
 Then cache it with the app, so that no server fetches it from GitHub when it builds or deploys: `bundle config set cache_all true`, `bundle cache`, and commit `vendor/cache`, which then holds Shell at that tag; a server installs with `bundle install --local`. Shell needs nothing at run time but Rails, Propshaft and importmap-rails, and, for its Stimulus controllers such as inline editing, the Turbo and Stimulus an app already has, with `@hotwired/stimulus-loading` pinned: no Node, no build step, no CDN.
@@ -300,7 +300,7 @@ The demo's new store row under main's list, `stores/_new_row` and `stores/create
 
 ### A menu that holds a menu
 
-In the menu's body, a row that opens a menu of links one level under it is Carbon's UI Shell side-nav menu, `cds-side-nav-menu`, its links Carbon's `cds-side-nav-menu-item`. Carbon expands and collapses it; Shell draws it as the menu's rows, through Carbon's tokens and the parts its components expose: each row the menu's full width and 40px high, a 3px marker at its left edge in `--shell-accent` for the current link and the menu that holds it, and the current link on the hover's background. The `submenu` helper writes the markup; the link to the page shown is Carbon's `active`, with `aria-current="page"`, and the menu that holds it is `active` and opens `expanded`:
+In the menu's body, a row that opens a menu of links one level under it is Carbon's UI Shell side-nav menu, `cds-side-nav-menu`, its links Carbon's `cds-side-nav-menu-item`. Carbon expands and collapses it; Shell draws it as the menu's rows, through Carbon's tokens and the parts its components expose: each row the menu's full width and 40px high, the links' titles one base space further in than the menu's, a 3px marker at its left edge in `--shell-accent` for the current link and the menu that holds it, and the current link on the hover's background. A link a mouse clicked shows no focus box, as Shell's icon buttons; the keyboard's is Carbon's. The `submenu` helper writes the markup; the link to the page shown is Carbon's `active`, with `aria-current="page"`, and the menu that holds it is `active` and opens `expanded`:
 
 ```erb
 <%= submenu "Stores", [ [ "Rows", root_path( view: "rows" ) ], [ "Pictures", root_path( view: "pictures" ) ] ] %>
@@ -310,7 +310,7 @@ In the menu's body, a row that opens a menu of links one level under it is Carbo
 
 ### A page that is not a Rails app
 
-Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.10.1`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
+Copy `app/assets/stylesheets/shell.css` and `app/javascript/shell.js` from a release tag, such as `v0.10.2`, and put the version in their names, so a page shows which version it runs. Edit a copy only by copying a new release.
 
 #### A page built into one file
 
@@ -318,8 +318,8 @@ Read both files at the tag and inline them: the CSS in a `<style>` after `@layer
 
 ```sh
 git clone https://github.com/wanghailei/shell.git && cd shell
-git show v0.10.1:app/assets/stylesheets/shell.css
-git show v0.10.1:app/javascript/shell.js
+git show v0.10.2:app/assets/stylesheets/shell.css
+git show v0.10.2:app/javascript/shell.js
 ```
 
 #### Any other page
@@ -328,11 +328,11 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 
 ```html
 <style>@layer reset, shell;</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.1/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.2/app/assets/stylesheets/shell.css" integrity="sha384-…" crossorigin="anonymous">
 <script type="importmap">
 	{
-		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.1/app/javascript/shell.js" },
-		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.1/app/javascript/shell.js": "sha384-…" }
+		"imports": { "shell": "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.2/app/javascript/shell.js" },
+		"integrity": { "https://cdn.jsdelivr.net/gh/wanghailei/shell@v0.10.2/app/javascript/shell.js": "sha384-…" }
 	}
 </script>
 ```
@@ -340,7 +340,7 @@ Serve the two files with the page, or load them from jsDelivr at a tag, with int
 Each hash is the file's at that tag. In a clone of the repository:
 
 ```sh
-git show v0.10.1:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
+git show v0.10.2:app/assets/stylesheets/shell.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ## Working on it
