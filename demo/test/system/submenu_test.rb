@@ -13,11 +13,15 @@ class SubmenuTest < ApplicationSystemTestCase
 
 	# Shell 0.10.1: the demo's menu stays across visits (data-turbo-permanent), as an app's does, so Turbo keeps the menu drawn
 	# for the first page; the submenu takes the new page's marking before each visit renders.
-	test "When Turbo visits another view while the menu stays, the current item moves with it" do
+	test "When Turbo visits another view while the menu stays, the current item moves with it, and its submenu opens" do
 		visit root_path( view: "pictures" )
 		assert_selector "#menu cds-side-nav-menu-item[active]", text: "Pictures"
+		execute_script( "document.querySelector( '#menu cds-side-nav-menu' ).shadowRoot.querySelector( \"[part~='expando']\" ).click()" )
+		assert_no_selector "#menu cds-side-nav-menu[expanded]"
 
 		execute_script( "document.querySelector( '#menu' ).dataset.stayed = 'yes'; Turbo.visit( '#{ root_path( view: "rows" ) }' )" )
+		# the new page has rendered, so what follows is the menu Turbo kept, not the old page's before it went
+		assert_selector "#main_view_switch a[title='Rows'][aria-pressed='true']"
 		assert_selector "#menu[data-stayed='yes'] cds-side-nav-menu-item[active][aria-current='page']", text: "Rows"
 		assert_no_selector "#menu cds-side-nav-menu-item[active]", text: "Pictures"
 		assert_no_selector "#menu cds-side-nav-menu-item[aria-current]", text: "Pictures"
