@@ -11,7 +11,7 @@ class SubmenuTest < ApplicationSystemTestCase
 		assert_no_selector "#menu cds-side-nav-menu-item[active]", text: "Rows"
 	end
 
-	test "When the submenu is drawn, its rows span the menu, each 40px high, with their titles in line, and the current item has the accent's bar" do
+	test "When the submenu is drawn, its rows span the menu, each 40px high, with their titles in line, and the current item and its menu have the accent's bar" do
 		visit root_path( view: "pictures" )
 		assert_selector "#menu cds-side-nav-menu-item[active]"
 
@@ -21,6 +21,7 @@ class SubmenuTest < ApplicationSystemTestCase
 				const part = ( host, name ) => host.shadowRoot.querySelector( `[part~='${ name }']` )
 				const current = part( document.querySelector( "#menu cds-side-nav-menu-item[active]" ), "link" )
 				const row = part( menu, "expando" ).getBoundingClientRect()
+				const item = current.getBoundingClientRect()
 				const column = document.querySelector( "#menu" ).getBoundingClientRect()
 				const accent = getComputedStyle( document.getElementById( "shell" ) ).getPropertyValue( "--shell-accent" )
 				const probe = document.createElement( "span" )
@@ -28,7 +29,8 @@ class SubmenuTest < ApplicationSystemTestCase
 				document.body.append( probe )
 				const titles = [ part( menu, "title" ), part( document.querySelector( "#menu cds-side-nav-menu-item" ), "title" ) ].map( title => title.getBoundingClientRect().left - column.left )
 				return { defined: !!customElements.get( "cds-side-nav-menu" ), rowHeight: row.height, rowLeft: row.left, rowRight: row.right, titles: titles,
-					menuLeft: column.left, menuRight: column.right, itemHeight: current.getBoundingClientRect().height,
+					menuLeft: column.left, menuRight: column.right, itemHeight: item.height, itemLeft: item.left, itemRight: item.right,
+					titleBar: getComputedStyle( part( menu, "expando" ) ).borderLeftColor,
 					bar: getComputedStyle( current ).borderLeftColor, barWidth: getComputedStyle( current ).borderLeftWidth, accent: getComputedStyle( probe ).color }
 			} )()
 		JS
@@ -36,7 +38,9 @@ class SubmenuTest < ApplicationSystemTestCase
 		assert_equal [ 40, 40 ], [ look[ "rowHeight" ], look[ "itemHeight" ] ]
 		assert_equal look[ "menuLeft" ], look[ "rowLeft" ]
 		assert_in_delta look[ "menuRight" ] - 1, look[ "rowRight" ], 0.5
-		assert_equal [ "3px", look[ "accent" ] ], [ look[ "barWidth" ], look[ "bar" ] ]
+		assert_equal [ look[ "rowLeft" ], look[ "rowRight" ] ], [ look[ "itemLeft" ], look[ "itemRight" ] ]
+		# The current item and the menu that holds it both carry the accent's bar.
+		assert_equal [ "3px", look[ "accent" ], look[ "accent" ] ], [ look[ "barWidth" ], look[ "bar" ], look[ "titleBar" ] ]
 		# The menu's title and its items' start one base space in, as the menu's other rows do.
 		assert_equal [ 40, 40 ], look[ "titles" ]
 	end
