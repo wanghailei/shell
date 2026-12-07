@@ -8,3 +8,5 @@ npm run test:browser -- --reporter=line
 cd demo
 bundle install --quiet
 bin/rails test:all
+# The demo also runs by hand, as the README says, in development: it must at least boot there.
+bin/rails runner -e development "puts 'The demo boots in development.'"
